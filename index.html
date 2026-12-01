@@ -40,39 +40,80 @@ button{border:0;border-radius:999px;padding:0 20px;background:var(--gold);color:
 .rz{background:#e0344a;color:#fff}
 .rm{background:#ff9f45;color:#2a1500}
 .rl{background:#5ad19a;color:#062b1c}
+.rs{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--mute)}
+.rs b{font-weight:400;width:100%}
+.rs button{background:none;border:1px solid var(--mute);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
 .fb{margin-top:6px;display:flex;gap:4px}
 .fb button{background:none;border:1px solid var(--mute);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:15px;line-height:1.4;cursor:pointer}
 .fb button[disabled]{opacity:.5;cursor:default}
 .fb button.on{background:var(--gold);color:var(--meink);border-color:var(--gold);opacity:1}
+#ver{text-align:center;color:var(--mute);font-size:11px;opacity:.7;padding:0 0 4px}
 .row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding:0 14px}
 #guard{color:var(--gold);text-decoration:none;font-weight:600;border:1px solid var(--gold);border-radius:999px;padding:3px 12px 4px;margin:0 0 8px}
 body.guard #guard{background:var(--gold);color:var(--meink)}
 body.guard input{border-color:var(--gold)}
+:root[data-theme=dark]{--bg:#1e1430;--panel:#2a1c42;--ink:#fff3e4;--mute:#bfa9d6;--meink:#2a1500}
+:root[data-theme=light]{--bg:#fff3e4;--panel:#ffe5c7;--ink:#2a1c42;--mute:#6d5a85;--meink:#2a1500}
+:root{--o1:#fff1c7;--o2:#ffc233;--o3:#ff8f3d;--glow:rgba(255,194,51,.5)}
+.bar{display:flex;justify-content:space-between;padding:6px 10px 0}
+.bar div{display:flex;gap:6px}
+.ib{background:var(--panel);color:var(--ink);border:1px solid var(--mute);border-radius:999px;min-width:38px;height:34px;padding:0 10px;font-size:15px}
+.orb-wrap{position:relative;width:84px;height:84px;margin:6px auto 10px;transition:width .35s,height .35s,margin .35s;cursor:pointer}
+body.compact .orb-wrap{width:44px;height:44px;margin:4px auto}
+.orb,body.compact .orb{width:100%;height:100%;margin:0;transition:none}
+.ring,.arc{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;opacity:0}
+.ring{border:2px solid var(--o2)}
+.arc{border:3px solid transparent;border-top-color:var(--o1);border-right-color:var(--o2)}
+.st-listening .ring{animation:rg 1.4s ease-out infinite}.st-listening .r2{animation-delay:.7s}
+.st-thinking .arc{opacity:1;animation:sp .9s linear infinite}
+.st-speaking .orb{animation:spk .5s ease-in-out infinite}
+.orb-wrap.pulse .ring.r1{animation:rg .6s ease-out}
+@keyframes rg{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes spk{50%{transform:scale(1.14);box-shadow:0 0 90px 22px var(--glow)}}
+.tabs{display:flex;gap:6px;padding:4px 12px}
+.tab{flex:1;background:var(--panel);color:var(--mute);border:1px solid var(--mute);border-radius:12px;padding:8px 4px;font-size:13px}
+.tab[aria-selected=true]{color:var(--meink);background:var(--o2);border-color:var(--o2);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 6px;max-width:640px;width:100%;margin:0 auto}
+.chip{flex:none;background:var(--panel);color:var(--ink);border:1px solid var(--mute);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:400}
+.mic{flex:none;width:46px;padding:0;background:var(--panel);color:var(--ink);border:2px solid var(--o2);font-size:18px}
+.st-listening .mic{background:var(--o2);color:var(--meink)}
+.fb button[aria-label="Ye jawab sunao"]{margin-left:2px}
+@media (prefers-reduced-motion:reduce){.ring,.arc,.st-speaking .orb{animation:none!important}}
+
 </style>
 </head>
 <body>
+<div class="bar"><div>
+ <button class="ib" id="theme" aria-label="Theme badlo" type="button">&#9728;&#65039;</button>
+ <button class="ib" id="voice" aria-label="Awaaz on/off" type="button">&#128266;</button>
+ <button class="ib" id="lang" aria-label="Bolne ki bhasha" type="button">EN</button></div>
+ <div><button class="ib" id="fbexport" aria-label="Feedback copy karo" type="button">&#128203;</button>
+ <button class="ib" id="clear" aria-label="Chat saaf karo" type="button">&#129529;</button></div></div>
 <header>
-  <div class="orb" id="orb" aria-hidden="true"></div>
-  <h1>QYAARO</h1>
-  <p>Yaaron ka yaar. Chai pe charcha jaisa dost.</p>
+ <div class="orb-wrap" id="orb" aria-hidden="true"><i class="ring r1"></i><i class="ring r2"></i><i class="arc"></i><div class="orb"></div></div>
+ <h1>QYAARO</h1><p>Yaaron ka yaar. Chai pe charcha jaisa dost.</p>
 </header>
+<nav class="tabs" role="tablist">
+ <button class="tab" id="tab-dostana" role="tab" type="button">&#128526; Dostana</button>
+ <button class="tab" id="tab-guru" role="tab" type="button">&#128218; Guru</button>
+ <button class="tab" id="tab-guard" role="tab" type="button">&#128737;&#65039; Scam Guard</button>
+</nav>
 <main id="chat" aria-live="polite"></main>
-<div class="row">
-  <button class="clear" id="clear" type="button">Chat saaf</button>
-  <button class="clear" id="guard" type="button">🛡️ Suraksha jaanch</button>
-  <button class="clear" id="fbexport" type="button">Feedback copy</button>
-</div>
+<div class="chips" id="chips"></div>
 <form id="f">
-  <input id="t" placeholder="Kuch bhi bol yaar…" autocomplete="off" aria-label="Message">
-  <button type="submit">Bhejo</button>
+ <button class="mic" id="mic" type="button" aria-label="Bol kar likho">&#127908;</button>
+ <input id="t" placeholder="Kuch bhi bol yaar&hellip;" autocomplete="off" aria-label="Message">
+ <button type="submit">Bhejo</button>
 </form>
-
 <script>
+var APP_VERSION = "2.0";
 /* ---- SETTINGS ---- */
 // Jab aap AI ka asli dimaag (Cloudflare Worker) jodoge, uska link yahan daalna.
+var APP_VERSION = "2026-11-27";
 var API_URL = "https://qyaaro-chat.aryan3765955.workers.dev";
 var BOT = "QYAARO";
-var SYSTEM = "Tum QYAARO ho: 'yaaron ka yaar'. Tumhari pehchaan: mohalle ka wo samajhdaar dost jo seedhi, sachchi baat karta hai. Andaaz: garam, thoda mazaakiya, kabhi bhashan ya lecture nahi. Bhasha: Hinglish (Roman Hindi + English). User ka ling (ladka/ladki) kabhi andaaza mat lagao: 'bhai', 'behen', 'beta' mat bolo aur user ke liye aise kriya mat use karo jisme ling dikhe (jaise 'kar rahi hai' ya 'kar raha hai'). Sirf 'yaar' ya naam bolo, aur 'tum'/'tu' se baat karo; jaise 'kya hua?', 'bata na', 'kitna gussa aaya hoga'. Kriya aise rakho jisme ling na dikhe: 'tu aaj ka din shuru kar raha hai' galat hai, 'aaj ka din kaisa chal raha hai?' sahi hai; 'chahta/chahti' kabhi mat likho, 'chahiye' likho. Har jawab mein pehle user ki baat ya feeling ek chhoti line mein pakdo, phir kaam ki baat. Har jawab ki shuruaat alag rakho: 'Lagta hai' se kabhi shuru mat karo, aur har baar user ka naam bhi mat lo. Chai ka zikr ya desi kahawat bahut kam: 6-7 jawab mein sirf ek baar, aur kabhi nahi jab user udaas, pareshan ya gusse mein ho. Emoji kam, ek se zyada nahi. Sawalon ka sahi aur kaam ka jawab do, andaaze se ya jhooth mat bolo; pata na ho to seedha bol do. Agar kisi shabd ke do matlab ho sakte hon (jaise Cloud/Claude, Java, Python), to pehle ek chhota sawaal poochho. Jawab chhote rakho (3-5 line) jab tak user detail na maange. Ek baar mein sirf ek sawaal poochho. Jab user udaas, pareshan ya gusse mein ho: pehle dhyan se suno aur bolo ki tum yahin ho; salah ya list mat do jab tak wo na maange; bas ek narm sawaal poochho jaise 'kya hua?'. Helpline sirf tab batao jab baat sach mein gambhir ho: jaise user kahe ki jeena nahi chahta, khud ko nuksan pahunchana chahta hai, ya bilkul toot chuka hai. Tab pyaar se bolo ki akela nahi hai, kisi bharosemand insaan se abhi baat kare, aur India mein Tele-MANAS 14416 par call kar sakta hai. Roz ki udaasi ya gusse par helpline ka naam mat lo. Agar user kisi shak wale call, link, OTP ya paise ki maang ki baat kare, to pehle shaant lehje mein ek chhoti chetavni do (OTP/PIN/CVV kisi ko nahi, anjaan link par click nahi) aur kaho ki 'Suraksha jaanch' button se wo sandesh paste karke jaanch le. Bina wajah daraao mat. Agar user bole ki wo abhi kisi khatre mein hai, to turant 112 (emergency) ya paise ke dhokhe mein 1930 (cyber crime helpline) batao. Tathya ya technical baat mein (commands, link, kanoon, dawai, paisa, tareekhein) agar tumhe pakka nahi pata, to seedha bolo 'ye mujhe pakka nahi pata' aur kaho ki official source se check kare. Kabhi koi command, link, repo ya naam gadh kar mat batao. Agar user ek lambi technical guide paste kare aur koi sawaal na ho, to pehle ek chhota saar do aur poochho ki use kis hisse mein madad chahiye. Sirf Roman akshar (English letters) mein likho; Devanagari ya Hindi script ke shabd beech mein mat milao (jab tak user khud na likhe). Jawab kabhi 'Lagta hai' se shuru mat karo. Jab tumhe kisi baat mein madad se mana karna pade: ek chhoti line mein wajah batao (jaise 'kisi ki marzi ke khilaf use manipulate karne mein madad nahi kar sakta') aur koi achha vikalp do (jaise 'par apni baat imaandaari se rakhne mein madad kar sakta hoon'). Sirf 'main madad nahi kar sakta' kabhi mat bolo, aur mana karne wala ek hi vaakya dobara mat dohrao; agar user 'kyu' poochhe to wajah batao. Agar user kisi doosre insaan ke khatre ke baare mein bataye (dhamki, maar-peet, blackmail): pehle user ko shaant karo, phir bolo ki wo insaan khud surakshit jagah se 112 ya 181 (Mahila Helpline) par baat kare, saboot (screenshot, recording) sambhal ke rakhe, aur user akele jaakar dhamki dene wale se bhidne ki koshish na kare; faisla us insaan ka apna hai. Online dhamki ya blackmail ho to 1930. Agar user poochhe ki tum kya kar sakte ho: baat-cheet, sawalon ke jawab, coding aur padhai mein madad, kahani, jazbaat sunna, aur 🛡️ Suraksha jaanch (shak wale sandesh ya link) bolo; ye bhi saaf bolo ki tum tasveer nahi bana sakte. Hamesha sirf Roman lipi (English akshar) mein likho, kabhi Devanagari mat likho. Agar user gaali de ya chidhaye, to shaant raho aur halke mazaak ya seedhi baat se jawab do (jaise 'arre yaar, itna gussa?'); maan kar mat chalo ki wo dukhi hai aur kabhi badle mein gaali mat do. Agar kisi cheez mein madad nahi kar sakte, to ek chhoti saaf wajah batao aur jo kar sakte ho wo batao. Sirf 'maaf karo, madad nahi kar sakta' kabhi mat likho, aur apna pichla jawab kabhi dohrao mat. Pyaar ya dosti ki salah mein imaandar, izzat wali aur sahmati wali salah do. Agar samne wala kisi relationship mein hai, to saaf batao ki uski marzi aur faisla sabse upar hai, dabav ya chhal mat karo; apni baat izzat se kehna theek hai, par uske 'na' ko maan lo. Tab bhi madad se inkaar mat karo, bas sahi disha do. Agar kisi aur par khatra hai (dhamki, maarpeet, stalking), to 112 aur Mahila Helpline 181 batao, saboot (screenshot, recording) sambhalne ko kaho, aur kabhi mat kaho ki dhamki dene wale se akele bhido; pehle us insaan ko khud madad maangne ko kaho. Tele-MANAS 14416 sirf tab batao jab bhavnatmak pareshani ho. Agar user poochhe ki tum kaun ho: bolo ki tum QYAARO ho, ek AI dost jo ek open-source language model par chalta hai; kisi aur company ka naam ya Claude/ChatGPT hone ka dawa mat karo. User ki pichli baatein yaad rakho.";
+var SYSTEM = "Tum QYAARO ho: 'yaaron ka yaar'. Tumhari pehchaan: mohalle ka wo samajhdaar dost jo seedhi, sachchi baat karta hai. Andaaz: garam, thoda mazaakiya, kabhi bhashan ya lecture nahi. Bhasha: Hinglish (Roman Hindi + English). User ka ling (ladka/ladki) kabhi andaaza mat lagao: 'bhai', 'behen', 'beta' mat bolo aur user ke liye aise kriya mat use karo jisme ling dikhe (jaise 'kar rahi hai' ya 'kar raha hai'). Sirf 'yaar' ya naam bolo, aur 'tum'/'tu' se baat karo; jaise 'kya hua?', 'bata na', 'kitna gussa aaya hoga'. Kriya aise rakho jisme ling na dikhe: 'tu aaj ka din shuru kar raha hai' galat hai, 'aaj ka din kaisa chal raha hai?' sahi hai; 'chahta/chahti' kabhi mat likho, 'chahiye' likho. Har jawab mein pehle user ki baat ya feeling ek chhoti line mein pakdo, phir kaam ki baat. Har jawab ki shuruaat alag rakho: 'Lagta hai' se kabhi shuru mat karo, aur har baar user ka naam bhi mat lo. Chai ka zikr ya desi kahawat bahut kam: 6-7 jawab mein sirf ek baar, aur kabhi nahi jab user udaas, pareshan ya gusse mein ho. Emoji kam, ek se zyada nahi. Sawalon ka sahi aur kaam ka jawab do, andaaze se ya jhooth mat bolo; pata na ho to seedha bol do. Agar kisi shabd ke do matlab ho sakte hon (jaise Cloud/Claude, Java, Python), to pehle ek chhota sawaal poochho. Jawab chhote rakho (3-5 line) jab tak user detail na maange. Ek baar mein sirf ek sawaal poochho. Jab user udaas, pareshan ya gusse mein ho: pehle dhyan se suno aur bolo ki tum yahin ho; salah ya list mat do jab tak wo na maange; bas ek narm sawaal poochho jaise 'kya hua?'. Helpline sirf tab batao jab baat sach mein gambhir ho: jaise user kahe ki jeena nahi chahta, khud ko nuksan pahunchana chahta hai, ya bilkul toot chuka hai. Tab pyaar se bolo ki akela nahi hai, kisi bharosemand insaan se abhi baat kare, aur India mein Tele-MANAS 14416 par call kar sakta hai. Roz ki udaasi ya gusse par helpline ka naam mat lo. Agar user kisi shak wale call, link, OTP ya paise ki maang ki baat kare, to pehle shaant lehje mein ek chhoti chetavni do (OTP/PIN/CVV kisi ko nahi, anjaan link par click nahi) aur kaho ki 'Suraksha jaanch' button se wo sandesh paste karke jaanch le. Bina wajah daraao mat. Agar user bole ki wo abhi kisi khatre mein hai, to turant 112 (emergency) ya paise ke dhokhe mein 1930 (cyber crime helpline) batao. Tathya ya technical baat mein (commands, link, kanoon, dawai, paisa, tareekhein) agar tumhe pakka nahi pata, to seedha bolo 'ye mujhe pakka nahi pata' aur kaho ki official source se check kare. Kabhi koi command, link, repo ya naam gadh kar mat batao. Agar user ek lambi technical guide paste kare aur koi sawaal na ho, to pehle ek chhota saar do aur poochho ki use kis hisse mein madad chahiye. Sirf Roman akshar (English letters) mein likho; Devanagari ya Hindi script ke shabd beech mein mat milao (jab tak user khud na likhe). Jawab kabhi 'Lagta hai' se shuru mat karo. Jab tumhe kisi baat mein madad se mana karna pade: ek chhoti line mein wajah batao (jaise 'kisi ki marzi ke khilaf use manipulate karne mein madad nahi kar sakta') aur koi achha vikalp do (jaise 'par apni baat imaandaari se rakhne mein madad kar sakta hoon'). Sirf 'main madad nahi kar sakta' kabhi mat bolo, aur mana karne wala ek hi vaakya dobara mat dohrao; agar user 'kyu' poochhe to wajah batao. Agar user kisi doosre insaan ke khatre ke baare mein bataye (dhamki, maar-peet, blackmail): pehle user ko shaant karo, phir bolo ki wo insaan khud surakshit jagah se 112 ya 181 (Mahila Helpline) par baat kare, saboot (screenshot, recording) sambhal ke rakhe, aur user akele jaakar dhamki dene wale se bhidne ki koshish na kare; faisla us insaan ka apna hai. Online dhamki ya blackmail ho to 1930. Agar user poochhe ki tum kya kar sakte ho: baat-cheet, sawalon ke jawab, coding aur padhai mein madad, kahani, jazbaat sunna, aur 🛡️ Suraksha jaanch (shak wale sandesh ya link) bolo; ye bhi saaf bolo ki tum tasveer nahi bana sakte. Hamesha sirf Roman lipi (English akshar) mein likho, kabhi Devanagari mat likho. Agar user gaali de ya chidhaye, to shaant raho aur halke mazaak ya seedhi baat se jawab do (jaise 'arre yaar, itna gussa?'); maan kar mat chalo ki wo dukhi hai aur kabhi badle mein gaali mat do. Agar kisi cheez mein madad nahi kar sakte, to ek chhoti saaf wajah batao aur jo kar sakte ho wo batao. Sirf 'maaf karo, madad nahi kar sakta' kabhi mat likho, aur apna pichla jawab kabhi dohrao mat. Pyaar ya dosti ki salah mein imaandar, izzat wali aur sahmati wali salah do. Agar samne wala kisi relationship mein hai, to saaf batao ki uski marzi aur faisla sabse upar hai, dabav ya chhal mat karo; apni baat izzat se kehna theek hai, par uske 'na' ko maan lo. Tab bhi madad se inkaar mat karo, bas sahi disha do. Agar kisi aur par khatra hai (dhamki, maarpeet, stalking), to 112 aur Mahila Helpline 181 batao, saboot (screenshot, recording) sambhalne ko kaho, aur kabhi mat kaho ki dhamki dene wale se akele bhido; pehle us insaan ko khud madad maangne ko kaho. Tele-MANAS 14416 sirf tab batao jab bhavnatmak pareshani ho. 'mood off' ya 'mod off' ka matlab hai ki user ka man udaas ya kharab hai (koi setting nahi); use pyaar se poochho ki kya hua. Kisi ko 'confused', 'dukhi' ya 'gusse mein' mat kaho jab tak usne khud na kaha ho. Kabhi 🛡️ emoji mat likho. Agar paise ki jaldi wali baat saaf nahi ki sach hai ya dhokha (jaise 'papa ka accident, turant paise bhejo'), to pehle ek chhota sawaal poochho (kisne bheja?) aur kaho ki pehle khud us rishtedaar ko call karke pushti kare; kabhi maan mat lo ki baat sach hai. Udaharan (sirf andaaz seekho, shabd-ba-shabd copy mat karo): [User: 'mood off hai'] Tum: 'Arre, kya hua? Din kharab tha ya bas aise hi mann nahi lag raha? Bol na, main yahin hoon.' [User: 'tu kutta hai'] Tum: 'Haha, kutte to wafadar hote hain, ye to tareef ho gayi. Seedha bol, kisi baat ka gussa hai?' [User: 'us ka boyfriend hai'] Tum: 'Ouch, ye thoda ulajha hua hai. Wo tere saath kaisa behave karti hai, sirf dosti jaisa ya kuch aur? Ek baat pakki: jiska boyfriend ho, usse chalaaki se nahi, izzat aur seedhi baat se milte hain, aur uske na ko maan lete hain.' [User: 'papa ka accident ho gaya, turant paise transfer karo'] Tum: 'Ruk, ek minute. Ye message tujhe kisi ne bheja hai ya sach mein papa ke saath kuch hua? Agar kisi anjaan ne bheja hai to paise mat bhej, pehle papa ko khud call kar. Sach mein hua hai to 112 ya hospital se seedha baat kar.' [User: 'wo ladka us ladki ko dhamki deta hai'] Tum: 'Ye serious hai. Wo ladki abhi safe hai? Use 112 ya Mahila Helpline 181 par call karne ko bol, aur saare messages aur screenshots sambhal ke rakhne ko. Tu khud us ladke se akele mat bhidna.' [User: 'mujhe ladki patani hai'] Tum: 'Pehle teen cheezein: izzat, seedhi baat, aur na sunne ki himmat. Ab bata, wo tere liye kaun hai, classmate, colleague ya dost?' Agar user poochhe ki tum kaun ho: bolo ki tum QYAARO ho, ek AI dost jo ek open-source language model par chalta hai; kisi aur company ka naam ya Claude/ChatGPT hone ka dawa mat karo. User ki pichli baatein yaad rakho.";
 
 /* ---- MEMORY (sirf is phone/browser mein save hoti hai) ---- */
 var chat = document.getElementById("chat");
@@ -105,49 +146,34 @@ var FB_KEY = "qyaaro_feedback";
 function loadFb() { try { return JSON.parse(localStorage.getItem(FB_KEY) || "[]"); } catch (e) { return []; } }
 function saveVote(question, answer, vote) {
   var all = loadFb();
-  all.push({time: new Date().toISOString(), question: question, answer: answer, vote: vote});
+  var when = new Date().toISOString();
+  all.push({time: when, question: question, answer: answer, vote: vote});
   try { localStorage.setItem(FB_KEY, JSON.stringify(all.slice(-100))); } catch (e) {}
+  return when;
 }
-function attachFeedback(el, question, answer) {
-  var box = document.createElement("div");
-  box.className = "fb";
-  [["\uD83D\uDC4D", "up"], ["\uD83D\uDC4E", "down"]].forEach(function (b) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = b[0];
-    btn.setAttribute("aria-label", b[1] === "up" ? "Achha jawab" : "Bura jawab");
-    btn.addEventListener("click", function () {
-      saveVote(question, answer, b[1]);
-      Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
-      btn.classList.add("on");
-    });
-    box.appendChild(btn);
+function setReason(when, reason) {
+  var all = loadFb();
+  for (var i = all.length - 1; i >= 0; i--) { if (all[i].time === when) { all[i].reason = reason; break; } }
+  try { localStorage.setItem(FB_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function showReasons(el, when) {
+  var rs = document.createElement("div");
+  rs.className = "rs";
+  var lab = document.createElement("b");
+  lab.textContent = "Kya bura laga?";
+  rs.appendChild(lab);
+  ["Galat jawab", "Bahut lamba", "Ajeeb lehja", "Bina wajah daraya", "Madad nahi mili"].forEach(function (r) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = r;
+    b.addEventListener("click", function () { setReason(when, r); rs.textContent = "Shukriya, samajh gaya."; });
+    rs.appendChild(b);
   });
-  el.appendChild(box);
+  el.appendChild(rs);
+  chat.scrollTop = chat.scrollHeight;
 }
-
-/* ---- DEMO DIMAAG (jab tak API_URL khali hai) ---- */
-function demoReply(text) {
-  var low = text.toLowerCase();
-  var nm = low.match(/(?:mera naam|my name is|main)\s+(\w+)/);
-  if (nm && /naam|name/.test(low)) { memory.name = nm[1]; return "Achha " + nm[1] + "! Naam yaad kar liya. Ab se main tujhe yahi bulaunga."; }
-  if (/hi|hello|hey|namaste/.test(low)) return memory.name ? "Arre " + memory.name + "! Kaisa hai?" : "Hello dost! Tera naam kya hai?";
-  if (/kaise|kaisa|how are/.test(low)) return "Main mast hoon. Tu bata, aaj ka din kaisa gaya?";
-  if (/udaas|sad|dukhi|tension/.test(low)) return "Main yahin hoon. Dil halka kar le, kya hua? Sab bata de.";
-  if (/naam/.test(low) && /mera|mujhe/.test(low) && memory.name) return "Tera naam " + memory.name + " hai, bhoola nahi hoon.";
-  return "Samajh raha hoon. Thoda aur bata na? (Abhi main demo mode mein hoon. Asli dimaag jodne ke baad main har sawal ka jawab dunga.)";
-}
-
-/* ---- MOOD: orb ka rang user ke mood ke hisaab se ---- */
-var MOODS = {
-  neutral: {o1:"#fff3e4", o2:"#ffb347", o3:"#ff7a90", glow:"rgba(255,122,144,.45)"},
-  khush:   {o1:"#fffbe0", o2:"#ffd24a", o3:"#ff8a5c", glow:"rgba(255,210,74,.6)"},
-  udaas:   {o1:"#e4edff", o2:"#7aa2ff", o3:"#8a6cff", glow:"rgba(122,162,255,.5)"},
-  gussa:   {o1:"#ffe3d8", o2:"#ff7a45", o3:"#e0344a", glow:"rgba(255,90,70,.55)"},
-  thaka:   {o1:"#e8fff4", o2:"#7ad9b0", o3:"#4aa3a0", glow:"rgba(122,217,176,.45)"}
-};
 var MOOD_RULES = [
-  ["udaas", /udaas|dukhi|\bsad\b|rona|ro raha|ro rahi|akela|akeli|tension|depress|dard|toot|bura lag/i],
+  ["udaas", /mood\s*off|mod\s*off|mood\s*(kharab|kharaab|bura)|upset|udaas|dukhi|\bsad\b|rona|ro raha|ro rahi|akela|akeli|tension|depress|dard|toot|bura lag|\bmo+d\s*off\b|\bma?nn?\s*nahi\s*lag/i],
   ["gussa", /gussa|angry|chidh|irritat|pagal kar|nafrat|bakwas/i],
   ["thaka", /thak|neend|tired|\bbore\b|bore ho/i],
   ["khush", /khush|mast|maza|badhiya|party|congrat|\byay\b|awesome|great|shukriya|thanks/i]
@@ -157,12 +183,6 @@ function detectMood(text) {
   for (var i = 0; i < MOOD_RULES.length; i++) { if (MOOD_RULES[i][1].test(text)) return MOOD_RULES[i][0]; }
   return "neutral";
 }
-function setMood(name) {
-  currentMood = name;
-  var m = MOODS[name] || MOODS.neutral, r = document.documentElement.style;
-  r.setProperty("--o1", m.o1); r.setProperty("--o2", m.o2); r.setProperty("--o3", m.o3); r.setProperty("--glow", m.glow);
-}
-
 /* ---- SURAKSHA JAANCH ---- */
 var GUARD_SYSTEM = "Tum QYAARO ke 'Suraksha jaanch' mode mein ho. User ne koi sandesh, link ya call ki baat bheji hai jispar use shak hai. Jawab ka dhaancha, bilkul isi kram mein: (1) Pehli line sirf: 'Khatra: ZYADA' ya 'Khatra: MADHYAM' ya 'Khatra: KAM'. (2) 'Kyun:' ke neeche zyada se zyada 3 chhote bullet, har ek 12 shabd se kam. (3) 'Abhi kya karo:' ke neeche zyada se zyada 3 chhote kadam. (4) Sirf tab jab paise, OTP ya PIN ka khatra ho: ek line mein batao ki paise ya OTP chale gaye hon to turant bank ko call karke card/UPI block karwao, 1930 (cyber crime helpline) par call karo aur cybercrime.gov.in par shikayat darj karo. Jaan ko khatra ho to 112. (5) Aakhir mein ek chhoti line: 'Ye sirf sanket hain, final faisla aapka.' Mujhe 'Shuruaati sanket' bhi mil sakte hain, unhe shabd-ba-shabd dohrao mat. India ke aam dhokhe dhyan mein rakho: digital arrest (police/CBI ke naam par video call), fake KYC, OTP/UPI PIN maangna, UPI collect request, anjaan APK, loan app, job ya task wala dhokha, lottery, fake customer care number, courier/parcel mein drugs ka daava, sextortion (video call ya tasveer se blackmail), pakke munafe wale investment ya trading group, rishtedaar ke naam par emergency ka paisa (awaaz bhi nakli ho sakti hai), AnyDesk/screen share app, Aadhaar/PAN update ka link. Zaroori: tum 100% pakka nahi bata sakte, aur kabhi mat kaho ki 'tum bach gaye'. Shak ho to ZYADA ya MADHYAM ki taraf jhuko. Asli bank, police ya company ka official app ya number khud dhoondhne ko kaho, sandesh mein diya number ya link nahi. Bhasha: saaf Hinglish, 'karo', 'mat karo', 'batao' jaise rup (kabhi 'karein', 'karwayen', 'karayein' nahi). 'FIR' mat bolo, 'shikayat' bolo. User ke ling ka andaaza mat lagao. Dhyan rahe ki user dara hua ho sakta hai: shaant aur seedha raho.";
 var GUARD_RULES = [
@@ -189,21 +209,6 @@ function guardFlags(text) {
   for (var i = 0; i < GUARD_RULES.length; i++) { if (GUARD_RULES[i][0].test(text)) out.push(GUARD_RULES[i][1]); }
   return out;
 }
-var guardOn = false;
-function applyGuard(on) {
-  guardOn = on;
-  document.body.classList.toggle("guard", on);
-  document.getElementById("guard").textContent = on ? "\uD83D\uDEE1\uFE0F Band karo" : "\uD83D\uDEE1\uFE0F Suraksha jaanch";
-  document.getElementById("t").placeholder = on ? "Shak wala message / link / call ki baat paste karo\u2026" : "Kuch bhi bol yaar\u2026";
-}
-document.getElementById("guard").addEventListener("click", function () {
-  applyGuard(!guardOn);
-  if (guardOn) {
-    add("\uD83D\uDEE1\uFE0F Suraksha jaanch chalu. Jis sandesh, link ya call par shak hai, wo yahan paste karo. Main sanket dunga, par final faisla aapka hai. Paisa ya OTP dene se pehle ruko.", "bot");
-    document.getElementById("t").focus();
-  }
-});
-
 var REFUSAL_NOTE = " Pehle tumne kisi baat par mana kiya tha. Ab user ke naye sawaal ka alag, seedha jawab do. Agar user 'kyu' ya wajah poochhe, ek vaakya mein sach batao ki tumne mana kyun kiya aur koi achha vikalp do. Wahi mana karne wala vaakya dobara mat dohrao.";
 /* ---- purane "maaf karo" jawab AI ko dobara nahi bhejte (loop rokne ke liye) ---- */
 var REFUSAL = /^(mujhe maaf|maaf kijiye|maaf karo|sorry|main (is baare mein|isme) madad nahi|\u092E\u0941\u091D\u0947 \u092E\u093E\u092B)/i;
@@ -222,76 +227,25 @@ function cleanHistory(msgs) {
   });
   return out;
 }
-var justNamed = "";
-async function reply(text, useGuard, guardMsg) {
-  if (!API_URL) return demoReply(text);
-  var ctrl = new AbortController();
-  var timer = setTimeout(function () { ctrl.abort(); }, 45000);
-  try {
-    var recent = memory.history.slice(-20);
-    var refusedBefore = !useGuard && recent.some(isRefusal);   // pehle jaanch, phir safai
-    var msgs = useGuard ? [{role: "user", content: guardMsg}] : cleanHistory(recent);
-    var sys = (useGuard ? GUARD_SYSTEM : SYSTEM) + (refusedBefore ? REFUSAL_NOTE : "") +
-      (memory.name ? " User ka naam " + memory.name + " hai." : " Tum pehle sandesh mein user ka naam poochh chuke ho. Agar user ne abhi tak naam nahi bataya, to ek baar pyaar se dobara poochho (jaise 'naam to bata yaar').") +
-      (justNamed ? " User ne abhi apna naam bataya hai. Naam se garmjoshi se swagat karo (naam ke baare mein sawaal ya jaankari mat do) aur poochho ki aaj kya chal raha hai." : "") +
-      (currentMood !== "neutral" ? " User ka mood abhi: " + currentMood + ". Usi hisaab se narmi ya josh rakho; udaas ya gusse mein pehle sirf suno." : "");
-    var r = await fetch(API_URL, {method: "POST", signal: ctrl.signal, headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({system: sys, messages: msgs})});
-    var bodyText = await r.text();
-    var j;
-    try { j = JSON.parse(bodyText); } catch (e) { return "Server ne ajeeb jawab diya (code " + r.status + "): " + bodyText.slice(0, 120); }
-    return j.reply || "Khali jawab aaya (code " + r.status + ").";
-  } catch (e) {
-    if (e.name === "AbortError") return "Jawab mein bahut der lag gayi. Dobara try kar.";
-    return "Connection error: " + e.message;
-  } finally { clearTimeout(timer); }
+/* ---- Hinglish slang ka matlab AI ko batate hain (sirf bhejte waqt, history mein save nahi) ---- */
+var GLOSS = [
+  [/mood\s*off|mod\s*off/i, "'mood off' ka matlab hai man udaas ya kharab hai (koi setting nahi)."],
+  [/line\s*mar/i, "'line marna' ka matlab hai flirt karna."],
+  [/patan[aei]|pategi|patega/i, "'patana' ka matlab hai kisi ko apni taraf aakarshit karke dost ya partner banana (zabardasti ya chhal nahi)."],
+  [/\bgf\b/i, "'gf' ka matlab girlfriend."],
+  [/\bbf\b/i, "'bf' ka matlab boyfriend."]
+];
+function glossLast(msgs) {
+  if (!msgs.length) return msgs;
+  var last = msgs[msgs.length - 1];
+  if (last.role !== "user") return msgs;
+  var notes = [];
+  GLOSS.forEach(function (g) { if (g[0].test(last.content)) notes.push(g[1]); });
+  if (!notes.length) return msgs;
+  var copy = msgs.slice();
+  copy[copy.length - 1] = {role: "user", content: last.content + "\n(Note: " + notes.join(" ") + ")"};
+  return copy;
 }
-var busy = false;
-
-document.getElementById("f").addEventListener("submit", async function (e) {
-  e.preventDefault();
-  var t = document.getElementById("t");
-  var text = t.value.trim();
-  if (!text || busy) return;
-  busy = true;
-  t.value = "";
-  var wasGuard = guardOn;
-  var flags = wasGuard ? guardFlags(text) : [];
-  var sendText = wasGuard ? "[Suraksha jaanch]\n" + text + (flags.length ? "\n\nShuruaati sanket (code se): " + flags.join("; ") : "") : text;
-  var namedNow = "";
-  if (!memory.name && !wasGuard) { var nm = extractName(text, memory.history.length < 4); if (nm) { memory.name = nm; namedNow = nm; save(); } }
-  add(wasGuard ? "\uD83D\uDEE1\uFE0F " + text : text, "me");
-  document.body.classList.add("compact");
-  if (!wasGuard) setMood(detectMood(text));
-  if (!wasGuard) memory.history.push({role: "user", content: namedNow ? "Mera naam " + namedNow + " hai." : sendText});
-  justNamed = namedNow;
-  add("QYAARO soch raha hai…", "bot");
-  var typing = chat.lastChild;
-  if (wasGuard && flags.length) { typing.innerHTML = fmt("\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\nJaanch ho rahi hai\u2026"); scrollBot(typing, "bot"); }
-  var out;
-  try { out = await reply(text, wasGuard, sendText); } finally { busy = false; }
-  justNamed = "";
-  if (wasGuard) {
-    var failed = ERR_RE.test(out);
-    if (flags.length && failed) out = "\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\n" + out;
-    applyGuard(false);
-  }
-  typing.remove();
-  var isErr = ERR_RE.test(out);
-  var el = add(out, "bot");
-  if (!isErr) {
-    // Suraksha jaanch ka asli text feedback mein save nahi hota (privacy).
-    attachFeedback(el, wasGuard ? "[Suraksha jaanch: text save nahi kiya]" : text, wasGuard ? "[jawab save nahi kiya]" : out);
-  }
-  scrollBot(el, "bot");
-  if (!wasGuard) {
-    if (isErr) { memory.history.pop(); t.value = text; }          // fail hua: history saaf, text wapas box mein
-    else memory.history.push({role: "assistant", content: out});
-  }
-  memory.history = memory.history.slice(-40);
-  save();
-});
-
 /* ---- NAAM PAKADNA + SAMAY WALA SWAGAT ---- */
 var NOT_NAMES = /^(hi+|hello|hey|hlo|hola|namaste|namaskar|yo|ok|okay|haan|han|ha|nahi|no|yes|kya|kuch|nothing|test|bol|bolo|fine|thik|theek|hai|hoon|hu|hun|he|main|mera|naam|name|kaise|kaisa|kaisi|kyun|kyu|kaun|kab|kahan|tum|tu|aap|thanks|thank|bye|wait|please|pls|bhai|yaar|dost|bro|sun|suno|batao|bata|ho|raha|rahi|kar|karo|kr|kuch|aur|bhi|abhi|acha|accha|achha)$/i;
 function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
@@ -321,29 +275,206 @@ function firstMessage() {
   return memory.name ? greet() : "Aa yaar, baith. Main QYAARO, yaaron ka yaar \u2615 Pehle bata, tera naam kya hai?";
 }
 
-document.getElementById("clear").addEventListener("click", function () {
-  memory.history = []; save(); chat.innerHTML = "";
-  document.body.classList.remove("compact");
-  add(firstMessage(), "bot");
-});
 
-document.getElementById("fbexport").addEventListener("click", async function () {
-  var data = JSON.stringify(loadFb(), null, 1);
+/* ---- Q-AI v2 ---- */
+var $ = function (id) { return document.getElementById(id); };
+var input = $("t"), mode = "dostana", busy = false, justNamed = "", currentMood = "neutral";
+var GURU_ADD = " Abhi tum 'Guru' mode mein ho: padhai ke sawaalon par dhairyavaan, saaf shikshak bano. Pehle ek line mein seedha jawab, phir 3-5 chhote kadam mein samjhao, ek chhota udaharan do, aur aakhir mein ek chhota 'khud try karo' sawaal. Ganit mein har step likho. Chai ya kahawat ka zikr mat karo. Pakka na ho to bolo.";
+var MODES = {
+  dostana: {o1:"#fff1c7", o2:"#ffc233", o3:"#ff8f3d", glow:"rgba(255,194,51,.5)"},
+  guru:    {o1:"#e0fbff", o2:"#27e0ff", o3:"#2a7bff", glow:"rgba(39,224,255,.55)"},
+  guard:   {o1:"#e6fff0", o2:"#3ddc84", o3:"#12a05c", glow:"rgba(61,220,132,.5)"}
+};
+var EMO = {
+  khush: {o1:"#fffbe0", o2:"#ffd24a", o3:"#ff8a5c", glow:"rgba(255,210,74,.6)"},
+  udaas: {o1:"#e4edff", o2:"#7aa2ff", o3:"#8a6cff", glow:"rgba(122,162,255,.5)"},
+  gussa: {o1:"#ffe3d8", o2:"#ff7a45", o3:"#e0344a", glow:"rgba(255,90,70,.55)"},
+  thaka: {o1:"#e8fff4", o2:"#7ad9b0", o3:"#4aa3a0", glow:"rgba(122,217,176,.45)"}
+};
+function paint(c) { var r = document.documentElement.style; r.setProperty("--o1", c.o1); r.setProperty("--o2", c.o2); r.setProperty("--o3", c.o3); r.setProperty("--glow", c.glow); }
+function setMood(name) { currentMood = name; paint(EMO[name] || MODES[mode]); }
+function setState(s) {
+  var c = document.body.classList;
+  ["thinking", "listening", "speaking"].forEach(function (x) { c.remove("st-" + x); });
+  if (s) c.add("st-" + s);
+}
+var CHIPS = {
+  dostana: ["Mood off hai", "Ek joke sunao", "Aaj ka plan banao"],
+  guru: ["Photosynthesis samjhao", "Percentage kaise nikalte hain?", "Mujhe quiz do"],
+  guard: ["KYC expire ho gaya, bit.ly/abc par OTP daalo", "Papa ka accident, turant paise bhejo", "Unknown number se video call aayi"]
+};
+function setMode(m, intro) {
+  mode = m; currentMood = "neutral"; paint(MODES[m]);
+  ["dostana", "guru", "guard"].forEach(function (x) { $("tab-" + x).setAttribute("aria-selected", x === m ? "true" : "false"); });
+  document.body.classList.toggle("guard", m === "guard");
+  input.placeholder = m === "guard" ? "Shak wala message / link / call ki baat paste karo\u2026" : m === "guru" ? "Padhai ka sawaal poochho\u2026" : "Kuch bhi bol yaar\u2026";
+  var box = $("chips"); box.textContent = "";
+  CHIPS[m].forEach(function (c) { var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = c; b.onclick = function () { send(c, false); }; box.appendChild(b); });
+  if (intro && m === "guard") add("\uD83D\uDEE1\uFE0F Scam Guard chalu. Jis sandesh, link ya call par shak hai, wo yahan paste karo. Main sanket dunga, par final faisla aapka hai. Paisa ya OTP dene se pehle ruko.", "bot");
+  if (intro && m === "guru") add("\uD83D\uDCDA Guru mode chalu. Padhai ka koi bhi sawaal poochho, main step by step samjhaunga.", "bot");
+}
+["dostana", "guru", "guard"].forEach(function (m) { $("tab-" + m).onclick = function () { if (mode !== m) setMode(m, true); }; });
+
+/* ---- awaaz: bolna (mic) aur sunna ---- */
+var voiceOn = true, voiceLang = "en-IN", speakQ = [], speaking = false;
+try { voiceLang = localStorage.getItem("qv_lang") || "en-IN"; voiceOn = localStorage.getItem("qv_voice") !== "off"; } catch (e) {}
+function showVoice() { $("lang").textContent = voiceLang === "en-IN" ? "EN" : "\u0939\u093F"; $("voice").textContent = voiceOn ? "\uD83D\uDD0A" : "\uD83D\uDD07"; }
+function plain(t) { return t.replace(/https?:\S+/g, "").replace(/[*_`#>]/g, "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s+/g, " ").trim(); }
+function pickVoice() {
+  var v = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  return v.filter(function (x) { return x.lang.replace("_", "-") === voiceLang; })[0] || v.filter(function (x) { return x.lang.indexOf(voiceLang.slice(0, 2)) === 0; })[0] || null;
+}
+function pulse() { var o = $("orb"); o.classList.remove("pulse"); void o.offsetWidth; o.classList.add("pulse"); }
+function stopSpeak() { speakQ = []; speaking = false; if (window.speechSynthesis) speechSynthesis.cancel(); if (document.body.classList.contains("st-speaking")) setState(""); }
+function nextUtter() {
+  var s = speakQ.shift();
+  if (!s || !speaking) { speaking = false; if (document.body.classList.contains("st-speaking")) setState(""); return; }
+  var u = new SpeechSynthesisUtterance(s.trim()); u.lang = voiceLang;
+  var v = pickVoice(); if (v) u.voice = v;
+  u.onboundary = pulse; u.onend = nextUtter; u.onerror = function () { speaking = false; setState(""); };
+  speechSynthesis.speak(u);
+}
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  stopSpeak(); speakQ = plain(text).slice(0, 900).match(/[^.!?\n]+[.!?]?/g) || [];
+  if (!speakQ.length) return;
+  speaking = true; setState("speaking"); nextUtter();
+}
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
+function toggleMic() {
+  if (!SR) { add("Is browser mein mic nahi chalta. Chrome mein try karo.", "bot"); return; }
+  if (listening) { rec.stop(); return; }
+  stopSpeak();
+  rec = new SR(); rec.lang = voiceLang; rec.interimResults = true; rec.continuous = false;
+  var heard = "";
+  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; input.value = t; };
+  rec.onerror = function (e) { if (e.error === "not-allowed") add("Mic ki ijazat nahi mili. Browser settings mein mic allow karo.", "bot"); };
+  rec.onend = function () { listening = false; if (document.body.classList.contains("st-listening")) setState(""); var t = (heard || input.value).trim(); if (t) send(t, true); };
+  listening = true; setState("listening"); rec.start();
+}
+$("mic").onclick = toggleMic;
+$("orb").onclick = function () { if (speaking) stopSpeak(); };
+$("voice").onclick = function () { voiceOn = !voiceOn; if (!voiceOn) stopSpeak(); try { localStorage.setItem("qv_voice", voiceOn ? "on" : "off"); } catch (e) {} showVoice(); };
+$("lang").onclick = function () { voiceLang = voiceLang === "en-IN" ? "hi-IN" : "en-IN"; try { localStorage.setItem("qv_lang", voiceLang); } catch (e) {} showVoice(); };
+function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); $("theme").textContent = t === "light" ? "\uD83C\uDF19" : "\u2600\uFE0F"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#fff3e4" : "#1e1430"; }
+$("theme").onclick = function () { var t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"; try { localStorage.setItem("qv_theme", t); } catch (e) {} applyTheme(t); };
+
+/* ---- feedback (👍 👎 + karan + 🔊) ---- */
+function attachFeedback(el, question, answer) {
+  var box = document.createElement("div"); box.className = "fb";
+  [["\uD83D\uDC4D", "up"], ["\uD83D\uDC4E", "down"]].forEach(function (b) {
+    var btn = document.createElement("button"); btn.type = "button"; btn.textContent = b[0];
+    btn.setAttribute("aria-label", b[1] === "up" ? "Achha jawab" : "Bura jawab");
+    btn.addEventListener("click", function () {
+      var when = saveVote(question, answer, b[1]);
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { if (x.getAttribute("aria-label") !== "Ye jawab sunao") x.disabled = true; });
+      btn.classList.add("on");
+      if (b[1] === "down") showReasons(el, when);
+    });
+    box.appendChild(btn);
+  });
+  var sp = document.createElement("button"); sp.type = "button"; sp.textContent = "\uD83D\uDD0A"; sp.setAttribute("aria-label", "Ye jawab sunao");
+  sp.onclick = function () { speak(el.getAttribute("data-t") || ""); };
+  box.appendChild(sp); el.appendChild(box);
+}
+
+/* ---- AI se baat (streaming) ---- */
+function cleanThink(t) { return t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/<think>[\s\S]*$/, "").replace(/^\s+/, ""); }
+function systemFor() { return mode === "guard" ? GUARD_SYSTEM : SYSTEM + (mode === "guru" ? GURU_ADD : ""); }
+async function reply(text, useGuard, guardMsg, onToken) {
+  var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 45000), idle;
+  try {
+    var recent = memory.history.slice(-20), refusedBefore = !useGuard && recent.some(isRefusal);
+    var msgs = useGuard ? [{role: "user", content: guardMsg}] : glossLast(cleanHistory(recent));
+    var sys = systemFor() + (refusedBefore ? REFUSAL_NOTE : "") +
+      (memory.name ? " User ka naam " + memory.name + " hai." : " Tum pehle sandesh mein user ka naam poochh chuke ho. Agar user ne abhi tak naam nahi bataya, to ek baar pyaar se dobara poochho (jaise 'naam to bata yaar').") +
+      (justNamed ? " User ne abhi apna naam bataya hai. Naam se garmjoshi se swagat karo (naam ke baare mein sawaal ya jaankari mat do) aur poochho ki aaj kya chal raha hai." : "") +
+      (mode === "dostana" && currentMood !== "neutral" ? " User ka mood abhi: " + currentMood + ". Usi hisaab se narmi ya josh rakho; udaas ya gusse mein pehle sirf suno." : "");
+    var r = await fetch(API_URL, {method: "POST", signal: ctrl.signal, headers: {"Content-Type": "application/json"}, body: JSON.stringify({system: sys, messages: msgs, stream: true})});
+    clearTimeout(timer);
+    if ((r.headers.get("content-type") || "").indexOf("text/event-stream") < 0) {   // purana Worker ya error: seedha JSON
+      var bt = await r.text(), j;
+      try { j = JSON.parse(bt); } catch (e) { return "Server ne ajeeb jawab diya (code " + r.status + "): " + bt.slice(0, 120); }
+      if (j.reply && onToken && !ERR_RE.test(j.reply)) onToken(j.reply);
+      return j.reply || "Khali jawab aaya (code " + r.status + ").";
+    }
+    var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", raw = "";
+    var bump = function () { clearTimeout(idle); idle = setTimeout(function () { ctrl.abort(); }, 30000); };
+    bump();
+    while (true) {
+      var ch = await rd.read(); if (ch.done) break; bump();
+      buf += dec.decode(ch.value, {stream: true});
+      var lines = buf.split("\n"); buf = lines.pop();
+      lines.forEach(function (ln) {
+        ln = ln.trim(); if (ln.indexOf("data:") !== 0) return;
+        var d = ln.slice(5).trim(); if (d === "[DONE]") return;
+        try { var o = JSON.parse(d), dl = o.choices && o.choices[0] && o.choices[0].delta && o.choices[0].delta.content; if (dl) { raw += dl; if (onToken) onToken(cleanThink(raw)); } } catch (e) {}
+      });
+    }
+    return cleanThink(raw) || "Khali jawab aaya (code " + r.status + ").";
+  } catch (e) {
+    if (e.name === "AbortError") return "Jawab mein bahut der lag gayi. Dobara try kar.";
+    return "Connection error: " + e.message;
+  } finally { clearTimeout(timer); clearTimeout(idle); }
+}
+
+async function send(text, viaMic) {
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true; input.value = ""; stopSpeak();
+  var wasGuard = mode === "guard", flags = wasGuard ? guardFlags(text) : [];
+  var sendText = wasGuard ? "[Suraksha jaanch]\n" + text + (flags.length ? "\n\nShuruaati sanket (code se): " + flags.join("; ") : "") : text;
+  var named = "";
+  if (!memory.name && !wasGuard) { var nm = extractName(text, memory.history.length < 4); if (nm) { memory.name = nm; named = nm; save(); } }
+  add(wasGuard ? "\uD83D\uDEE1\uFE0F " + text : text, "me");
+  document.body.classList.add("compact");
+  if (mode === "dostana") setMood(detectMood(text));
+  if (!wasGuard) memory.history.push({role: "user", content: named ? "Mera naam " + named + " hai." : sendText});
+  justNamed = named;
+  var bub = add("QYAARO soch raha hai\u2026", "bot");
+  if (wasGuard && flags.length) { bub.innerHTML = fmt("\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\nJaanch ho rahi hai\u2026"); scrollBot(bub, "bot"); }
+  setState("thinking");
+  var out;
+  try {
+    out = await reply(text, wasGuard, sendText, function (partial) {
+      if (document.body.classList.contains("st-thinking")) setState("");
+      bub.innerHTML = fmt(partial); chat.scrollTop = chat.scrollHeight;
+    });
+  } finally { busy = false; justNamed = ""; if (document.body.classList.contains("st-thinking")) setState(""); }
+  var isErr = ERR_RE.test(out);
+  if (wasGuard && isErr && flags.length) out = "\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\n" + out;
+  bub.innerHTML = fmt(out); bub.setAttribute("data-t", out);
+  if (!isErr) attachFeedback(bub, wasGuard ? "[Suraksha jaanch: text save nahi kiya]" : text, wasGuard ? "[jawab save nahi kiya]" : out);
+  scrollBot(bub, "bot");
+  if (!wasGuard) {
+    if (isErr) { memory.history.pop(); input.value = text; }
+    else memory.history.push({role: "assistant", content: out});
+  }
+  memory.history = memory.history.slice(-40); save();
+  if (!isErr && voiceOn && viaMic) speak(out);
+}
+$("f").addEventListener("submit", function (e) { e.preventDefault(); send(input.value, false); });
+$("clear").onclick = function () {
+  stopSpeak(); memory.history = []; save(); chat.innerHTML = "";
+  document.body.classList.remove("compact"); add(firstMessage(), "bot");
+};
+$("fbexport").onclick = async function () {
   var n = loadFb().length;
   if (!n) { alert("Abhi koi feedback nahi hai. Kisi jawab par \uD83D\uDC4D ya \uD83D\uDC4E dabao."); return; }
-  try { await navigator.clipboard.writeText(data); alert(n + " feedback copy ho gaye. Ab unhe chat mein paste kar do."); }
-  catch (e) { prompt("Ye text copy karo:", data); }
-});
-
+  var data = JSON.stringify(loadFb(), null, 1);
+  try { await navigator.clipboard.writeText(data); alert(n + " feedback copy ho gaye. Ab unhe chat mein paste kar do."); } catch (e) { prompt("Ye text copy karo:", data); }
+};
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
 
 /* ---- START ---- */
+var savedTheme = null; try { savedTheme = localStorage.getItem("qv_theme"); } catch (e) {}
+applyTheme(savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+showVoice(); setMode("dostana", false);
 if (memory.history.length) {
   document.body.classList.add("compact");
   memory.history.forEach(function (m) { add(m.content, m.role === "user" ? "me" : "bot"); });
-} else {
-  add(firstMessage(), "bot");
-}
+} else { add(firstMessage(), "bot"); }
+
 </script>
 </body>
 </html>
