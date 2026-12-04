@@ -347,7 +347,7 @@ function toggleMic() {
   stopSpeak();
   rec = new SR(); rec.lang = voiceLang; rec.interimResults = true; rec.continuous = false;
   var heard = "";
-  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; input.value = t; };
+  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; input.value = t; pulse(); };
   rec.onerror = function (e) { if (e.error === "not-allowed") add("Mic ki ijazat nahi mili. Browser settings mein mic allow karo.", "bot"); };
   rec.onend = function () { listening = false; if (document.body.classList.contains("st-listening")) setState(""); var t = (heard || input.value).trim(); if (t) send(t, true); };
   listening = true; setState("listening"); rec.start();
