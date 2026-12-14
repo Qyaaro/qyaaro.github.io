@@ -80,9 +80,9 @@ body:not(.compact) #chat .bot:first-child{border:1px solid var(--o2);box-shadow:
 #act .snd{opacity:0;transform:scale(.4) rotate(-60deg)}
 .cap.has #act .wave{opacity:0;transform:scale(.4) rotate(60deg)}
 .cap.has #act .snd{opacity:1;transform:none}
-.live{display:none;gap:2px}
+.livectl{display:none;gap:2px}
 body.live #act{display:none}
-body.live .live{display:flex}
+body.live .livectl{display:flex}
 body.live #lmute{background:var(--panel);border:1px solid var(--o2)}
 body.live #lclose{background:var(--o2);color:var(--meink);font-weight:700}
 body.live .cap{box-shadow:0 0 22px -6px var(--glow)}
@@ -103,11 +103,30 @@ body.live .cap{box-shadow:0 0 22px -6px var(--glow)}
 .rs{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--mute)}
 .rs b{font-weight:400;width:100%}
 .rs button{background:none;border:1px solid var(--mute);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
+
+#moreBtn{position:absolute;right:10px;top:10px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;z-index:5}
+#moreBtn svg{width:22px;height:22px;fill:var(--ink)}
+body:not(.compact) #moreBtn,body:not(.compact) #moreMenu{display:none!important}
+body.compact #moreBtn{top:4px;right:8px;width:38px;height:38px}
+.ctitle{display:none;font-size:12px;color:var(--mute);line-height:1.2}
+body.compact .ctitle{display:block}
+.pop{position:absolute;right:10px;top:54px;min-width:210px;padding:6px;border-radius:16px;z-index:9;display:none}
+.pop.open{display:block}
+.pop button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:11px 12px;border-radius:10px;text-align:left}
+.pop button:hover{background:rgba(127,127,127,.18)}
+.pop .danger{color:#ff5c6c;font-weight:600}
+#lockScreen{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);text-align:center;padding:24px}
+#lockScreen[hidden]{display:none}
+#lockScreen .lk{font-size:44px}
+#pinIn{width:160px;text-align:center;letter-spacing:.5em;font-size:24px;padding:10px;border-radius:14px;border:1px solid var(--mute);background:var(--panel);color:var(--ink)}
+#pinGo{padding:10px 28px;border-radius:999px;border:0;background:var(--o2);color:var(--meink);font-weight:700}
+#pinMsg{min-height:22px;color:#ff5c6c}
 </style>
 </head>
 <body>
 <header>
   <button id="menuBtn" class="glass" aria-label="Menu kholo" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="moreBtn" class="glass" aria-label="Chat options" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
   <div id="orb" role="button" tabindex="0" aria-label="Orb: live voice ke liye dabao">
     <svg class="orbsvg" viewBox="0 0 120 120" aria-hidden="true">
       <defs>
@@ -127,6 +146,7 @@ body.live .cap{box-shadow:0 0 22px -6px var(--glow)}
     </svg>
   </div>
   <div class="livelbl" id="liveLbl" aria-live="polite"></div>
+  <div class="ctitle" id="chatTitle"></div>
   <h1>QYAARO</h1>
   <p class="tag">Yaaron ka yaar. Chai pe charcha jaisa dost.</p>
 </header>
@@ -143,7 +163,7 @@ body.live .cap{box-shadow:0 0 22px -6px var(--glow)}
     <input id="t" placeholder="Kuch bhi bol yaar&hellip;" aria-label="Message">
     <span class="slot">
       <button type="button" id="act" aria-label="Live voice ya bhejo"><svg class="wave" viewBox="0 0 24 24"><rect x="3" y="10" width="2.4" height="4" rx="1.2"/><rect x="7.5" y="6" width="2.4" height="12" rx="1.2"/><rect x="12" y="3" width="2.4" height="18" rx="1.2"/><rect x="16.5" y="7" width="2.4" height="10" rx="1.2"/><rect x="21" y="10" width="2" height="4" rx="1"/></svg><svg class="snd" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-      <span class="live"><button type="button" id="lmute" aria-label="Mute">&#127908;</button><button type="button" id="lclose" aria-label="Live band karo">&#10005;</button></span>
+      <span class="livectl"><button type="button" id="lmute" aria-label="Mute">&#127908;</button><button type="button" id="lclose" aria-label="Live band karo">&#10005;</button></span>
     </span>
   </div>
   <button type="submit" hidden>Bhejo</button>
@@ -158,11 +178,20 @@ body.live .cap{box-shadow:0 0 22px -6px var(--glow)}
   <div class="row"><span>Theme</span><button id="theme" type="button"></button></div>
   <div class="row"><span>Auto-Voice</span><button id="voice" type="button"></button></div>
   <div class="row"><span>Naam</span><button id="editName" type="button">&#9999;&#65039; Badlo</button></div>
-  <div class="sec">Chat</div>
-  <div class="row"><span>Share</span><button id="shareBtn" type="button">&#8599;</button></div>
-  <div class="row"><span>Export Feedback</span><button id="fbexport" type="button">&#128203;</button></div>
-  <div class="row"><span>Delete / Clear</span><button id="clear" type="button">&#129529;</button></div>
 </aside>
+<div id="moreMenu" class="glass pop" role="menu" aria-hidden="true">
+  <button id="pinBtn" type="button" role="menuitem">&#128204; Pin</button>
+  <button id="renameBtn" type="button" role="menuitem">&#9999;&#65039; Rename</button>
+  <button id="shareBtn" type="button" role="menuitem">&#8599;&#65039; Share</button>
+  <button id="lockBtn" type="button" role="menuitem">&#128274; Lock</button>
+  <button id="fbexport" type="button" role="menuitem">&#128203; Export Feedback</button>
+  <button id="clear" type="button" role="menuitem" class="danger">&#128465;&#65039; Delete</button>
+</div>
+<div id="lockScreen" hidden role="dialog" aria-modal="true" aria-label="Chat lock">
+  <div class="lk">&#128274;</div><h2>Chat Lock</h2><p>Apna 4 ank ka PIN daalo</p>
+  <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
+  <button id="pinGo" type="button">Kholo</button><div id="pinMsg" role="alert"></div>
+</div>
 <script>
 var APP_VERSION = "2.0";
 /* ---- SETTINGS ---- */
@@ -406,7 +435,7 @@ function toggleMic() {
   var heard = "";
   rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; input.value = t; pulse(); };
   rec.onerror = function (e) { if (e.error === "not-allowed" && liveOn) closeLive(); if (e.error === "not-allowed") add("Mic ki ijazat nahi mili. Browser settings mein mic allow karo.", "bot"); };
-  rec.onend = function () { listening = false; if (document.body.classList.contains("st-listening")) setState(""); var t = (heard || input.value).trim(); if (t) send(t, true); else if (liveOn) setTimeout(liveListen, 400); };
+  rec.onend = function () { listening = false; if (document.body.classList.contains("st-listening")) setState(""); var t = (heard || input.value).trim(); if (t) { liveIdle = 0; send(t, true); } else if (liveOn) { if (++liveIdle > 4) { closeLive(); add("Kuch sunai nahi diya, isliye Live band kar diya. Dobara |\u0131l\u0131| dabao.", "bot"); } else setTimeout(liveListen, 400); } };
   listening = true; setState("listening"); rec.start();
 }
 $("mic").onclick = toggleMic;
@@ -647,6 +676,92 @@ $("shareBtn").onclick = function () {
 /* ---- shuruaati: purane user bubbles par icons, chips dobara ---- */
 Array.prototype.forEach.call(document.querySelectorAll("#chat .m.me"), function (d) { decorateUser(d, d.textContent); });
 updateAct();
+
+/* ================= v3.1: ••• menu, Pin/Rename/Lock, Back button, purane bubbles ke icons ================= */
+var liveIdle = 0, homeShown = false, guardIn = false, ignorePop = false;
+if (memory.pinned === undefined) memory.pinned = false;
+if (!memory.chatName) memory.chatName = "QYAARO chat";
+if (memory.lock === undefined) memory.lock = null;
+function refreshMore() {
+  $("pinBtn").textContent = memory.pinned ? "\uD83D\uDCCC Unpin" : "\uD83D\uDCCC Pin";
+  $("lockBtn").textContent = memory.lock ? "\uD83D\uDD13 Lock hatao" : "\uD83D\uDD12 Lock";
+  $("chatTitle").textContent = (memory.pinned ? "\uD83D\uDCCC " : "") + memory.chatName;
+}
+function openMore() { refreshMore(); $("moreMenu").classList.add("open"); $("scrim").hidden = false; $("moreBtn").setAttribute("aria-expanded", "true"); $("moreMenu").setAttribute("aria-hidden", "false"); }
+function closeMore() { $("moreMenu").classList.remove("open"); if (!$("drawer").classList.contains("open")) $("scrim").hidden = true; $("moreBtn").setAttribute("aria-expanded", "false"); $("moreMenu").setAttribute("aria-hidden", "true"); }
+$("moreBtn").onclick = function () { if ($("moreMenu").classList.contains("open")) closeMore(); else openMore(); };
+$("scrim").onclick = function () { closeDrawer(); closeMore(); };
+Array.prototype.forEach.call(document.querySelectorAll("#moreMenu button"), function (b) { b.addEventListener("click", closeMore); });
+$("pinBtn").onclick = function () { memory.pinned = !memory.pinned; save(); refreshMore(); add(memory.pinned ? "Chat Pin ho gayi. Ab ise Delete nahi kar sakte, jab tak Unpin na karo." : "Chat Unpin ho gayi.", "bot"); };
+$("renameBtn").onclick = function () {
+  var n = prompt("Chat ka naam?", memory.chatName);
+  if (n && n.trim()) { memory.chatName = n.trim().slice(0, 40); save(); refreshMore(); }
+};
+$("clear").addEventListener("click", function (e) {
+  if (memory.pinned) { e.stopImmediatePropagation(); add("Ye chat Pin hai. Pehle Unpin karo, phir Delete.", "bot"); }
+  else if (!confirm("Is chat ko Delete karna hai?")) e.stopImmediatePropagation();
+}, true);
+/* --- Lock (is phone par halka privacy lock; PIN ka hash isi browser mein rehta hai) --- */
+function hashPin(pin, salt) {
+  var data = pin + ":" + salt;
+  if (window.crypto && window.crypto.subtle && window.TextEncoder) return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(data)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); });
+  var h = 5381; for (var i = 0; i < data.length; i++) h = ((h << 5) + h + data.charCodeAt(i)) | 0;
+  return Promise.resolve("d" + h);
+}
+function showLock() { $("lockScreen").hidden = false; $("pinIn").value = ""; $("pinMsg").textContent = ""; setTimeout(function () { try { $("pinIn").focus(); } catch (e) {} }, 60); }
+$("pinGo").onclick = function () {
+  if (!memory.lock) { $("lockScreen").hidden = true; return; }
+  hashPin($("pinIn").value, memory.lock.s).then(function (h) {
+    if (h === memory.lock.h) $("lockScreen").hidden = true; else { $("pinMsg").textContent = "PIN galat hai."; $("pinIn").value = ""; }
+  });
+};
+$("pinIn").addEventListener("keydown", function (e) { if (e.key === "Enter") $("pinGo").onclick(); });
+$("lockBtn").onclick = function () {
+  if (memory.lock) {
+    var p0 = prompt("Lock hatane ke liye PIN daalo");
+    if (p0 == null) return;
+    hashPin(p0, memory.lock.s).then(function (h) { if (h === memory.lock.h) { memory.lock = null; save(); refreshMore(); add("Lock hata diya.", "bot"); } else add("PIN galat hai.", "bot"); });
+  } else {
+    var p = prompt("4 ank ka PIN set karo");
+    if (p == null) return;
+    if (!/^\d{4}$/.test(p)) { add("PIN sirf 4 ank ka hona chahiye.", "bot"); return; }
+    var salt = String(Math.random()).slice(2, 10);
+    hashPin(p, salt).then(function (h) { memory.lock = {s: salt, h: h}; save(); refreshMore(); showLock(); });
+  }
+};
+/* --- chat dobara banana (history se) + har AI bubble par 4 icon --- */
+function renderHistory() {
+  chat.innerHTML = "";
+  memory.history.forEach(function (m, i) {
+    var b = add(m.content, m.role === "user" ? "me" : "bot");
+    if (m.role !== "user" && !b.querySelector(".fb")) {
+      b.setAttribute("data-t", m.content);
+      attachFeedback(b, (memory.history[i - 1] && memory.history[i - 1].content) || "", m.content);
+    }
+  });
+  if (memory.history.length) document.body.classList.add("compact");
+}
+function goHome() { stopSpeak(); document.body.classList.remove("compact"); chat.innerHTML = ""; add(firstMessage(), "bot"); homeShown = true; }
+var _sm = setMode; setMode = function () { homeShown = false; return _sm.apply(this, arguments); };
+var _send2 = send; send = function () { if (homeShown) { homeShown = false; renderHistory(); document.body.classList.add("compact"); } return _send2.apply(this, arguments); };
+if (memory.history.length) renderHistory();
+/* --- Android Back button: pehle menu/drawer/live band, phir Stage 1 --- */
+function layersActive() { var b = document.body.classList; return $("drawer").classList.contains("open") || $("moreMenu").classList.contains("open") || liveOn || b.contains("compact"); }
+function syncGuard() {
+  var a = layersActive();
+  if (a && !guardIn) { try { history.pushState({qg: 1}, ""); guardIn = true; } catch (e) {} }
+  else if (!a && guardIn) { guardIn = false; ignorePop = true; try { history.back(); } catch (e) { ignorePop = false; } }
+}
+function backStep() {
+  if ($("moreMenu").classList.contains("open")) closeMore();
+  else if ($("drawer").classList.contains("open")) closeDrawer();
+  else if (liveOn) closeLive();
+  else if (document.body.classList.contains("compact")) goHome();
+}
+window.addEventListener("popstate", function () { if (ignorePop) { ignorePop = false; return; } guardIn = false; backStep(); syncGuard(); });
+try { new MutationObserver(syncGuard).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ["class"]}); } catch (e) {}
+refreshMore(); syncGuard();
+if (memory.lock) showLock();
 </script>
 </body>
 </html>
