@@ -88,8 +88,8 @@ body.live #lclose{background:var(--o2);color:var(--meink);font-weight:700}
 body.live .cap{box-shadow:0 0 22px -6px var(--glow)}
 #scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:8}
 #scrim[hidden]{display:none}
-#drawer{position:absolute;left:0;top:0;bottom:0;width:min(82%,320px);padding:16px 14px;z-index:9;transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto;border-radius:0 22px 22px 0}
-#drawer.open{transform:none}
+#drawer{position:absolute;left:0;top:0;bottom:0;width:min(82%,320px);padding:16px 14px;z-index:9;transform:translate3d(-105%,0,0);transition:transform .28s ease;overflow-y:auto;border-radius:0 22px 22px 0;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#drawer.open{transform:translate3d(0,0,0)}
 #drawer h2{font:700 18px Fraunces,Georgia,serif;margin:2px 0 10px}
 .sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
 .seg{display:flex;flex-direction:column;gap:6px}
@@ -787,7 +787,7 @@ setState = function (s) {
 /* ---- Menu drawer ---- */
 function openDrawer() { $("drawer").classList.add("open"); $("scrim").hidden = false; $("menuBtn").setAttribute("aria-expanded", "true"); $("drawer").setAttribute("aria-hidden", "false"); }
 function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false"); $("drawer").setAttribute("aria-hidden", "true"); }
-$("menuBtn").onclick = function () { if ($("drawer").classList.contains("open")) closeDrawer(); else openDrawer(); };
+$("menuBtn").onclick = function () { if ($("drawer").classList.contains("open")) closeDrawer(); else { if (typeof closeMore === "function") closeMore(); openDrawer(); } };
 $("scrim").onclick = closeDrawer;
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
 Array.prototype.forEach.call(document.querySelectorAll("#drawer .seg button"), function (b) { b.onclick = function () { $("tab-" + b.getAttribute("data-m")).click(); closeDrawer(); }; });
