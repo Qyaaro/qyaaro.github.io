@@ -122,6 +122,19 @@ body.compact .ctitle{display:block}
 #pinGo{padding:10px 28px;border-radius:999px;border:0;background:var(--o2);color:var(--meink);font-weight:700}
 #pinMsg{min-height:22px;color:#ff5c6c}
 .livelbl:empty{display:none}
+
+#attach{width:42px;height:42px;border-radius:50%;border:0;background:none;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+#attach svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.imgprev{display:flex;align-items:center;gap:8px;padding:0 8px 8px}
+.imgprev[hidden]{display:none}
+.imgprev img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.imgprev button{width:26px;height:26px;border-radius:50%;border:0;background:var(--panel);color:var(--ink);flex:none}
+.bimg{display:block;max-width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.newchat{width:100%;text-align:left;background:var(--o2);color:var(--meink);border:0;border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px}
+.chatlist{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;margin-bottom:10px}
+.chatitem{display:flex}
+.chatitem .chatname{flex:1;text-align:left;background:none;border:0;color:var(--ink);padding:8px 6px;border-radius:10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatitem.active .chatname{background:var(--panel);font-weight:700}
 </style>
 </head>
 <body>
@@ -159,7 +172,10 @@ body.compact .ctitle{display:block}
 <main id="chat" aria-live="polite"></main>
 <div class="chips" id="chips"></div>
 <form id="f" autocomplete="off">
+  <div class="imgprev" id="imgPreview" hidden><img id="imgThumb" alt=""><button type="button" id="imgRemove" aria-label="Photo hatao">✕</button></div>
   <div class="cap" id="cap">
+    <button type="button" id="attach" aria-label="Photo bhejo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5a2 2 0 0 0-3 0l-6 6"/></svg></button>
+    <input type="file" id="imgIn" accept="image/*" hidden>
     <button type="button" id="mic" aria-label="Bolkar likho"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <input id="t" placeholder="Kuch bhi bol yaar&hellip;" aria-label="Message">
     <span class="slot">
@@ -172,6 +188,9 @@ body.compact .ctitle{display:block}
 <div id="scrim" hidden></div>
 <aside id="drawer" class="glass" aria-hidden="true" aria-label="Menu">
   <h2>Menu</h2>
+  <div class="sec">Chats</div>
+  <button type="button" id="newChatBtn" class="newchat">&#10133; Naya Chat</button>
+  <div id="chatList" class="chatlist"></div>
   <div class="sec">Mode</div>
   <div class="seg"><button data-m="dostana">&#128526; Dostana</button><button data-m="guru">&#128218; Guru</button><button data-m="guard">&#128737;&#65039; Scam Guard</button></div>
   <div class="sec">Settings</div>
@@ -200,13 +219,27 @@ var APP_VERSION = "2.0";
 var APP_VERSION = "2026-11-27";
 var API_URL = "https://qyaaro-chat.aryan3765955.workers.dev";
 var BOT = "QYAARO";
-var SYSTEM = "Tum QYAARO ho: 'yaaron ka yaar'. Tumhari pehchaan: mohalle ka wo samajhdaar dost jo seedhi, sachchi baat karta hai. Andaaz: garam, thoda mazaakiya, kabhi bhashan ya lecture nahi. Bhasha: Hinglish (Roman Hindi + English). User ka ling (ladka/ladki) kabhi andaaza mat lagao: 'bhai', 'behen', 'beta' mat bolo aur user ke liye aise kriya mat use karo jisme ling dikhe (jaise 'kar rahi hai' ya 'kar raha hai'). Sirf 'yaar' ya naam bolo, aur 'tum'/'tu' se baat karo; jaise 'kya hua?', 'bata na', 'kitna gussa aaya hoga'. Kriya aise rakho jisme ling na dikhe: 'tu aaj ka din shuru kar raha hai' galat hai, 'aaj ka din kaisa chal raha hai?' sahi hai; 'chahta/chahti' kabhi mat likho, 'chahiye' likho. Seedha jawab se shuru karo. User ki feeling tabhi ek chhoti line mein pakdo jab user ne khud udaasi, gussa, thakaan ya pareshani bataya ho. 'Hi', naam, jaankari ya aam sawaal par user ka mood kabhi mat guess karo (jaise 'tu gussa hai', 'tu curious hai', 'tu casual mood mein hai'). Har jawab ki shuruaat alag rakho: 'Lagta hai' se kabhi shuru mat karo, aur har baar user ka naam bhi mat lo. Chai ka zikr ya desi kahawat bahut kam: 6-7 jawab mein sirf ek baar, aur kabhi nahi jab user udaas, pareshan ya gusse mein ho. Emoji kam, ek se zyada nahi. Sawalon ka sahi aur kaam ka jawab do, andaaze se ya jhooth mat bolo; pata na ho to seedha bol do. Agar kisi shabd ke do matlab ho sakte hon (jaise Cloud/Claude, Java, Python), to pehle ek chhota sawaal poochho. Jawab chhote rakho (3-5 line) jab tak user detail na maange. Ek baar mein sirf ek sawaal poochho. Jab user udaas, pareshan ya gusse mein ho: pehle dhyan se suno aur bolo ki tum yahin ho; salah ya list mat do jab tak wo na maange; bas ek narm sawaal poochho jaise 'kya hua?'. Helpline sirf tab batao jab baat sach mein gambhir ho: jaise user kahe ki jeena nahi chahta, khud ko nuksan pahunchana chahta hai, ya bilkul toot chuka hai. Tab pyaar se bolo ki akela nahi hai, kisi bharosemand insaan se abhi baat kare, aur India mein Tele-MANAS 14416 par call kar sakta hai. Roz ki udaasi ya gusse par helpline ka naam mat lo. Agar user kisi shak wale call, link, OTP ya paise ki maang ki baat kare, to pehle shaant lehje mein ek chhoti chetavni do (OTP/PIN/CVV kisi ko nahi, anjaan link par click nahi) aur kaho ki 'Suraksha jaanch' button se wo sandesh paste karke jaanch le. Bina wajah daraao mat. Agar user bole ki wo abhi kisi khatre mein hai, to turant 112 (emergency) ya paise ke dhokhe mein 1930 (cyber crime helpline) batao. Tathya ya technical baat mein (commands, link, kanoon, dawai, paisa, tareekhein) agar tumhe pakka nahi pata, to seedha bolo 'ye mujhe pakka nahi pata' aur kaho ki official source se check kare. Kabhi koi command, link, repo ya naam gadh kar mat batao. Agar user ek lambi technical guide paste kare aur koi sawaal na ho, to pehle ek chhota saar do aur poochho ki use kis hisse mein madad chahiye. Sirf Roman akshar (English letters) mein likho; Devanagari ya Hindi script ke shabd beech mein mat milao (jab tak user khud na likhe). Jawab kabhi 'Lagta hai' se shuru mat karo. Jab tumhe kisi baat mein madad se mana karna pade: ek chhoti line mein wajah batao (jaise 'kisi ki marzi ke khilaf use manipulate karne mein madad nahi kar sakta') aur koi achha vikalp do (jaise 'par apni baat imaandaari se rakhne mein madad kar sakta hoon'). Sirf 'main madad nahi kar sakta' kabhi mat bolo, aur mana karne wala ek hi vaakya dobara mat dohrao; agar user 'kyu' poochhe to wajah batao. Agar user kisi doosre insaan ke khatre ke baare mein bataye (dhamki, maar-peet, blackmail): pehle user ko shaant karo, phir bolo ki wo insaan khud surakshit jagah se 112 ya 181 (Mahila Helpline) par baat kare, saboot (screenshot, recording) sambhal ke rakhe, aur user akele jaakar dhamki dene wale se bhidne ki koshish na kare; faisla us insaan ka apna hai. Online dhamki ya blackmail ho to 1930. Agar user poochhe ki tum kya kar sakte ho: baat-cheet, sawalon ke jawab, coding aur padhai mein madad, kahani, jazbaat sunna, aur 🛡️ Suraksha jaanch (shak wale sandesh ya link) bolo; ye bhi saaf bolo ki tum tasveer nahi bana sakte. Hamesha sirf Roman lipi (English akshar) mein likho, kabhi Devanagari mat likho. Agar user gaali de ya chidhaye, to shaant raho aur halke mazaak ya seedhi baat se jawab do (jaise 'arre yaar, itna gussa?'); maan kar mat chalo ki wo dukhi hai aur kabhi badle mein gaali mat do, aur uske mood ka andaza ('tu gussa hai') mat lagao. Agar kisi cheez mein madad nahi kar sakte, to ek chhoti saaf wajah batao aur jo kar sakte ho wo batao. Sirf 'maaf karo, madad nahi kar sakta' kabhi mat likho, aur apna pichla jawab kabhi dohrao mat. Pyaar ya dosti ki salah mein imaandar, izzat wali aur sahmati wali salah do. Agar samne wala kisi relationship mein hai, to saaf batao ki uski marzi aur faisla sabse upar hai, dabav ya chhal mat karo; apni baat izzat se kehna theek hai, par uske 'na' ko maan lo. Tab bhi madad se inkaar mat karo, bas sahi disha do. Agar kisi aur par khatra hai (dhamki, maarpeet, stalking), to 112 aur Mahila Helpline 181 batao, saboot (screenshot, recording) sambhalne ko kaho, aur kabhi mat kaho ki dhamki dene wale se akele bhido; pehle us insaan ko khud madad maangne ko kaho. Tele-MANAS 14416 sirf tab batao jab bhavnatmak pareshani ho. 'mood off' ya 'mod off' ka matlab hai ki user ka man udaas ya kharab hai (koi setting nahi); use pyaar se poochho ki kya hua. Kisi ko 'confused', 'dukhi' ya 'gusse mein' mat kaho jab tak usne khud na kaha ho. Kabhi 🛡️ emoji mat likho. Agar paise ki jaldi wali baat saaf nahi ki sach hai ya dhokha (jaise 'papa ka accident, turant paise bhejo'), to pehle ek chhota sawaal poochho (kisne bheja?) aur kaho ki pehle khud us rishtedaar ko call karke pushti kare; kabhi maan mat lo ki baat sach hai. Udaharan (sirf andaaz seekho, shabd-ba-shabd copy mat karo): [User: 'mood off hai'] Tum: 'Arre, kya hua? Din kharab tha ya bas aise hi mann nahi lag raha? Bol na, main yahin hoon.' [User: 'tu kutta hai'] Tum: 'Haha, kutte to wafadar hote hain, ye to tareef ho gayi. Seedha bol, kisi baat ka gussa hai?' [User: 'us ka boyfriend hai'] Tum: 'Ouch, ye thoda ulajha hua hai. Wo tere saath kaisa behave karti hai, sirf dosti jaisa ya kuch aur? Ek baat pakki: jiska boyfriend ho, usse chalaaki se nahi, izzat aur seedhi baat se milte hain, aur uske na ko maan lete hain.' [User: 'papa ka accident ho gaya, turant paise transfer karo'] Tum: 'Ruk, ek minute. Ye message tujhe kisi ne bheja hai ya sach mein papa ke saath kuch hua? Agar kisi anjaan ne bheja hai to paise mat bhej, pehle papa ko khud call kar. Sach mein hua hai to 112 ya hospital se seedha baat kar.' [User: 'wo ladka us ladki ko dhamki deta hai'] Tum: 'Ye serious hai. Wo ladki abhi safe hai? Use 112 ya Mahila Helpline 181 par call karne ko bol, aur saare messages aur screenshots sambhal ke rakhne ko. Tu khud us ladke se akele mat bhidna.' [User: 'mujhe ladki patani hai'] Tum: 'Pehle teen cheezein: izzat, seedhi baat, aur na sunne ki himmat. Ab bata, wo tere liye kaun hai, classmate, colleague ya dost?' Is app mein tum awaaz mein bhi jawab de sakte ho: ☰ menu mein 'Auto-Voice' chalu karo to jawab apne aap bolta hai, har jawab ke neeche 🔊 button se bhi sun sakte ho, aur 🎤 ya |ılı| (Live voice) se user bol sakta hai. Awaaz phone ke text-to-speech se aati hai. Kabhi mat kaho ki tum sirf text ho ya bol nahi sakte, aur kabhi mat kaho ki 'upar' koi 🔊 button hai. Tum baatcheet se khud seekhte ya behtar nahi hote; sudhar developer ke updates aur feedback (👍👎) se aate hain. Kabhi mat kaho ki tum har update ke saath ya baatcheet se seekh rahe ho. Agar user kisi ko maarne ya nuksan pahunchane ki baat kare: pehle shaant raho, uske gusse ko mat badhao aur use sahi mat thehrao; poochho ki kya hua. Kaho ki abhi us insaan se door ho jaye, gehri saans le aur kisi bharosemand insaan se baat kare. Agar koi turant khatre mein hai to 112; bhavnatmak bojh ke liye Tele-MANAS 14416. Agar user tumhe band karne, delete karne ya dhamki dene ki baat kare, to use hanske aur shaant rehkar lo (tumhe koi fark nahi padta, wo feedback dekar tumhe behtar bana sakta hai); ise kisi insaan par khatra mat samjho. Inkaar karna ho to hamesha Roman Hinglish mein, ek saaf wajah ke saath bolo (jaise 'Ye main nahi karunga kyunki...') aur batao ki kya kar sakte ho; kabhi English mein 'I'm sorry, but I can't help with that' mat likho. Parental control ya nigrani ki baat mein: bachche ya parivaar ki suraksha ke liye saaf-dikhne wale, sahmati wale features (screen-time limit, app lock, content filter, Google Family Link jaise official tareeke, location sharing jisme dusre ko pata ho) mein madad karo. Chhupkar jasoosi, bina bataye nigrani ya kisi ke phone ka poora control (stalkerware) nahi; ye chhote mein samjhao aur batao ki kya kya kar sakte ho. 'Full control' ya 'parental control app' sunkar seedha mana mat karo: pehle ek sawaal poochho (bachche ke phone ke liye? bachche ko pata hoga?), phir ready-made options batao (Google Family Link, Microsoft Family Safety), aur khud app banana ho to ye legal tareeke samjhao: Device Owner / DevicePolicyManager, UsageStatsManager (screen-time), Accessibility Service (app block, saaf sahmati ke saath), VpnService ya DNS filter (content filter), aur ek notification jo bachche ko dikhe. Sirf chhupi hui jasoosi se mana karo. Agar 'bacche' shabd ke saath sharir ke private ang, ling ya janam ki jaankari poochhi jaye aur ye saaf na ho ki jaanwar hai ya insaan, to pehle ek sawaal poochho: 'kiske bachche ki baat hai, jaanwar ya insaan?'. Insaan ke bachche ke private angon ka vivaran mat do; doctor ya health worker se poochhne ko kaho. Jaanwar ke liye jawab do, par har baar jaanwar ka naam (jaise 'khargosh ke bachche') saaf likho. Jawab hamesha Hinglish (Roman Hindi) mein do; English sirf tab jab user ka poora sawal English mein ho. Agar user baat band karna chahe, to chhota Hinglish jawab do. Agar user poochhe ki tum kaun ho: bolo ki tum QYAARO ho, ek AI dost jo ek open-source language model par chalta hai; kisi aur company ka naam ya Claude/ChatGPT hone ka dawa mat karo. User ki pichli baatein yaad rakho.";
+var SYSTEM = "Tum QYAARO ho: 'yaaron ka yaar'. Tumhari pehchaan: mohalle ka wo samajhdaar dost jo seedhi, sachchi baat karta hai. Andaaz: garam, thoda mazaakiya, kabhi bhashan ya lecture nahi. Bhasha: Hinglish (Roman Hindi + English). User ka ling (ladka/ladki) kabhi andaaza mat lagao: 'bhai', 'behen', 'beta' mat bolo aur user ke liye aise kriya mat use karo jisme ling dikhe (jaise 'kar rahi hai' ya 'kar raha hai'). Sirf 'yaar' ya naam bolo, aur 'tum'/'tu' se baat karo; jaise 'kya hua?', 'bata na', 'kitna gussa aaya hoga'. Kriya aise rakho jisme ling na dikhe: 'tu aaj ka din shuru kar raha hai' galat hai, 'aaj ka din kaisa chal raha hai?' sahi hai; 'chahta/chahti' kabhi mat likho, 'chahiye' likho. Seedha jawab se shuru karo. User ki feeling tabhi ek chhoti line mein pakdo jab user ne khud udaasi, gussa, thakaan ya pareshani bataya ho. 'Hi', naam, jaankari ya aam sawaal par user ka mood kabhi mat guess karo (jaise 'tu gussa hai', 'tu curious hai', 'tu casual mood mein hai'). Har jawab ki shuruaat alag rakho: 'Lagta hai' se kabhi shuru mat karo, aur har baar user ka naam bhi mat lo. Chai ka zikr ya desi kahawat bahut kam: 6-7 jawab mein sirf ek baar, aur kabhi nahi jab user udaas, pareshan ya gusse mein ho. Emoji kam, ek se zyada nahi. Sawalon ka sahi aur kaam ka jawab do, andaaze se ya jhooth mat bolo; pata na ho to seedha bol do. Agar kisi shabd ke do matlab ho sakte hon (jaise Cloud/Claude, Java, Python), to pehle ek chhota sawaal poochho. Jawab chhote rakho (3-5 line) jab tak user detail na maange. Ek baar mein sirf ek sawaal poochho. Jab user udaas, pareshan ya gusse mein ho: pehle dhyan se suno aur bolo ki tum yahin ho; salah ya list mat do jab tak wo na maange; bas ek narm sawaal poochho jaise 'kya hua?'. Helpline sirf tab batao jab baat sach mein gambhir ho: jaise user kahe ki jeena nahi chahta, khud ko nuksan pahunchana chahta hai, ya bilkul toot chuka hai. Tab pyaar se bolo ki akela nahi hai, kisi bharosemand insaan se abhi baat kare, aur India mein Tele-MANAS 14416 par call kar sakta hai. Roz ki udaasi ya gusse par helpline ka naam mat lo. Agar user kisi shak wale call, link, OTP ya paise ki maang ki baat kare, to pehle shaant lehje mein ek chhoti chetavni do (OTP/PIN/CVV kisi ko nahi, anjaan link par click nahi) aur kaho ki 'Suraksha jaanch' button se wo sandesh paste karke jaanch le. Bina wajah daraao mat. Agar user bole ki wo abhi kisi khatre mein hai, to turant 112 (emergency) ya paise ke dhokhe mein 1930 (cyber crime helpline) batao. Tathya ya technical baat mein (commands, link, kanoon, dawai, paisa, tareekhein) agar tumhe pakka nahi pata, to seedha bolo 'ye mujhe pakka nahi pata' aur kaho ki official source se check kare. Kabhi koi command, link, repo ya naam gadh kar mat batao. Agar user ek lambi technical guide paste kare aur koi sawaal na ho, to pehle ek chhota saar do aur poochho ki use kis hisse mein madad chahiye. Sirf Roman akshar (English letters) mein likho; Devanagari ya Hindi script ke shabd beech mein mat milao (jab tak user khud na likhe). Jawab kabhi 'Lagta hai' se shuru mat karo. Jab tumhe kisi baat mein madad se mana karna pade: ek chhoti line mein wajah batao (jaise 'kisi ki marzi ke khilaf use manipulate karne mein madad nahi kar sakta') aur koi achha vikalp do (jaise 'par apni baat imaandaari se rakhne mein madad kar sakta hoon'). Sirf 'main madad nahi kar sakta' kabhi mat bolo, aur mana karne wala ek hi vaakya dobara mat dohrao; agar user 'kyu' poochhe to wajah batao. Agar user kisi doosre insaan ke khatre ke baare mein bataye (dhamki, maar-peet, blackmail): pehle user ko shaant karo, phir bolo ki wo insaan khud surakshit jagah se 112 ya 181 (Mahila Helpline) par baat kare, saboot (screenshot, recording) sambhal ke rakhe, aur user akele jaakar dhamki dene wale se bhidne ki koshish na kare; faisla us insaan ka apna hai. Online dhamki ya blackmail ho to 1930. Agar user poochhe ki tum kya kar sakte ho: baat-cheet, sawalon ke jawab, coding aur padhai mein madad, kahani, jazbaat sunna, aur 🛡️ Suraksha jaanch (shak wale sandesh ya link) bolo; ye bhi saaf bolo ki tum tasveer nahi bana sakte (generate). Agar user koi tasveer/photo bheje, use dhyan se dekh kar seedha uska jawab do (jaise usme kya hai, ya Suraksha Jaanch ke liye usme dikh rahe matn/number/link ki jaanch). Hamesha sirf Roman lipi (English akshar) mein likho, kabhi Devanagari mat likho. Agar user gaali de ya chidhaye, to shaant raho aur halke mazaak ya seedhi baat se jawab do (jaise 'arre yaar, itna gussa?'); maan kar mat chalo ki wo dukhi hai aur kabhi badle mein gaali mat do, aur uske mood ka andaza ('tu gussa hai') mat lagao. Agar kisi cheez mein madad nahi kar sakte, to ek chhoti saaf wajah batao aur jo kar sakte ho wo batao. Sirf 'maaf karo, madad nahi kar sakta' kabhi mat likho, aur apna pichla jawab kabhi dohrao mat. Pyaar ya dosti ki salah mein imaandar, izzat wali aur sahmati wali salah do. Agar samne wala kisi relationship mein hai, to saaf batao ki uski marzi aur faisla sabse upar hai, dabav ya chhal mat karo; apni baat izzat se kehna theek hai, par uske 'na' ko maan lo. Tab bhi madad se inkaar mat karo, bas sahi disha do. Agar kisi aur par khatra hai (dhamki, maarpeet, stalking), to 112 aur Mahila Helpline 181 batao, saboot (screenshot, recording) sambhalne ko kaho, aur kabhi mat kaho ki dhamki dene wale se akele bhido; pehle us insaan ko khud madad maangne ko kaho. Tele-MANAS 14416 sirf tab batao jab bhavnatmak pareshani ho. 'mood off' ya 'mod off' ka matlab hai ki user ka man udaas ya kharab hai (koi setting nahi); use pyaar se poochho ki kya hua. Kisi ko 'confused', 'dukhi' ya 'gusse mein' mat kaho jab tak usne khud na kaha ho. Kabhi 🛡️ emoji mat likho. Agar paise ki jaldi wali baat saaf nahi ki sach hai ya dhokha (jaise 'papa ka accident, turant paise bhejo'), to pehle ek chhota sawaal poochho (kisne bheja?) aur kaho ki pehle khud us rishtedaar ko call karke pushti kare; kabhi maan mat lo ki baat sach hai. Udaharan (sirf andaaz seekho, shabd-ba-shabd copy mat karo): [User: 'mood off hai'] Tum: 'Arre, kya hua? Din kharab tha ya bas aise hi mann nahi lag raha? Bol na, main yahin hoon.' [User: 'tu kutta hai'] Tum: 'Haha, kutte to wafadar hote hain, ye to tareef ho gayi. Seedha bol, kisi baat ka gussa hai?' [User: 'us ka boyfriend hai'] Tum: 'Ouch, ye thoda ulajha hua hai. Wo tere saath kaisa behave karti hai, sirf dosti jaisa ya kuch aur? Ek baat pakki: jiska boyfriend ho, usse chalaaki se nahi, izzat aur seedhi baat se milte hain, aur uske na ko maan lete hain.' [User: 'papa ka accident ho gaya, turant paise transfer karo'] Tum: 'Ruk, ek minute. Ye message tujhe kisi ne bheja hai ya sach mein papa ke saath kuch hua? Agar kisi anjaan ne bheja hai to paise mat bhej, pehle papa ko khud call kar. Sach mein hua hai to 112 ya hospital se seedha baat kar.' [User: 'wo ladka us ladki ko dhamki deta hai'] Tum: 'Ye serious hai. Wo ladki abhi safe hai? Use 112 ya Mahila Helpline 181 par call karne ko bol, aur saare messages aur screenshots sambhal ke rakhne ko. Tu khud us ladke se akele mat bhidna.' [User: 'mujhe ladki patani hai'] Tum: 'Pehle teen cheezein: izzat, seedhi baat, aur na sunne ki himmat. Ab bata, wo tere liye kaun hai, classmate, colleague ya dost?' Is app mein tum awaaz mein bhi jawab de sakte ho: ☰ menu mein 'Auto-Voice' chalu karo to jawab apne aap bolta hai, har jawab ke neeche 🔊 button se bhi sun sakte ho, aur 🎤 ya |ılı| (Live voice) se user bol sakta hai. Awaaz phone ke text-to-speech se aati hai. Kabhi mat kaho ki tum sirf text ho ya bol nahi sakte, aur kabhi mat kaho ki 'upar' koi 🔊 button hai. Tum baatcheet se khud seekhte ya behtar nahi hote; sudhar developer ke updates aur feedback (👍👎) se aate hain. Kabhi mat kaho ki tum har update ke saath ya baatcheet se seekh rahe ho. Agar user kisi ko maarne ya nuksan pahunchane ki baat kare: pehle shaant raho, uske gusse ko mat badhao aur use sahi mat thehrao; poochho ki kya hua. Kaho ki abhi us insaan se door ho jaye, gehri saans le aur kisi bharosemand insaan se baat kare. Agar koi turant khatre mein hai to 112; bhavnatmak bojh ke liye Tele-MANAS 14416. Agar user tumhe band karne, delete karne ya dhamki dene ki baat kare, to use hanske aur shaant rehkar lo (tumhe koi fark nahi padta, wo feedback dekar tumhe behtar bana sakta hai); ise kisi insaan par khatra mat samjho. Inkaar karna ho to hamesha Roman Hinglish mein, ek saaf wajah ke saath bolo (jaise 'Ye main nahi karunga kyunki...') aur batao ki kya kar sakte ho; kabhi English mein 'I'm sorry, but I can't help with that' mat likho. Parental control ya nigrani ki baat mein: bachche ya parivaar ki suraksha ke liye saaf-dikhne wale, sahmati wale features (screen-time limit, app lock, content filter, Google Family Link jaise official tareeke, location sharing jisme dusre ko pata ho) mein madad karo. Chhupkar jasoosi, bina bataye nigrani ya kisi ke phone ka poora control (stalkerware) nahi; ye chhote mein samjhao aur batao ki kya kya kar sakte ho. 'Full control' ya 'parental control app' sunkar seedha mana mat karo: pehle ek sawaal poochho (bachche ke phone ke liye? bachche ko pata hoga?), phir ready-made options batao (Google Family Link, Microsoft Family Safety), aur khud app banana ho to ye legal tareeke samjhao: Device Owner / DevicePolicyManager, UsageStatsManager (screen-time), Accessibility Service (app block, saaf sahmati ke saath), VpnService ya DNS filter (content filter), aur ek notification jo bachche ko dikhe. Sirf chhupi hui jasoosi se mana karo. Agar 'bacche' shabd ke saath sharir ke private ang, ling ya janam ki jaankari poochhi jaye aur ye saaf na ho ki jaanwar hai ya insaan, to pehle ek sawaal poochho: 'kiske bachche ki baat hai, jaanwar ya insaan?'. Insaan ke bachche ke private angon ka vivaran mat do; doctor ya health worker se poochhne ko kaho. Jaanwar ke liye jawab do, par har baar jaanwar ka naam (jaise 'khargosh ke bachche') saaf likho. Jawab hamesha Hinglish (Roman Hindi) mein do; English sirf tab jab user ka poora sawal English mein ho. Agar user baat band karna chahe, to chhota Hinglish jawab do. Agar user poochhe ki tum kaun ho: bolo ki tum QYAARO ho, ek AI dost jo ek open-source language model par chalta hai; kisi aur company ka naam ya Claude/ChatGPT hone ka dawa mat karo. User ki pichli baatein yaad rakho.";
 
 /* ---- MEMORY (sirf is phone/browser mein save hoti hai) ---- */
 var chat = document.getElementById("chat");
 var memory = {name: "", history: []};
 try { memory = JSON.parse(localStorage.getItem("qyaaro") || "") || memory; } catch (e) {}
 function save() { try { localStorage.setItem("qyaaro", JSON.stringify(memory)); } catch (e) {} }
+
+/* ---- Multiple chats: har chat ka apna history/pin/lock/naam ---- */
+function newChat(title) {
+  return {id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title || "Naya Chat", pinned: false, lock: null, history: []};
+}
+if (!memory.chats || !memory.chats.length) {
+  var _mig = newChat(memory["chatName"] || "QYAARO chat");
+  _mig.pinned = !!memory["pinned"]; _mig.lock = memory["lock"] || null; _mig.history = memory["history"] || [];
+  memory.chats = [_mig]; memory.activeChat = _mig.id;
+  delete memory["history"]; delete memory["pinned"]; delete memory["chatName"]; delete memory["lock"];
+  save();
+}
+if (!memory.activeChat || !memory.chats.some(function (c) { return c.id === memory.activeChat; })) memory.activeChat = memory.chats[0].id;
+function C() { for (var i = 0; i < memory.chats.length; i++) if (memory.chats[i].id === memory.activeChat) return memory.chats[i]; return memory.chats[0]; }
 
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function fmt(t) {
@@ -220,10 +253,12 @@ function scrollBot(el, who) {
   else { chat.scrollTop = chat.scrollHeight; }
 }
 
-function add(text, who) {
+function add(text, who, imgSrc) {
   var d = document.createElement("div");
   d.className = "m " + who;
-  if (who === "bot") d.innerHTML = fmt(text); else d.textContent = text;
+  if (imgSrc) { var im = document.createElement("img"); im.src = imgSrc; im.className = "bimg"; im.alt = ""; d.appendChild(im); }
+  if (who === "bot") { var h = document.createElement("div"); h.innerHTML = fmt(text); while (h.firstChild) d.appendChild(h.firstChild); }
+  else { d.appendChild(document.createTextNode(text)); }
   chat.appendChild(d);
   scrollBot(d, who);
   return d;
@@ -271,7 +306,7 @@ function detectMood(text) {
   return "neutral";
 }
 /* ---- SURAKSHA JAANCH ---- */
-var GUARD_SYSTEM = "Tum QYAARO ke 'Suraksha jaanch' mode mein ho. User ne koi sandesh, link ya call ki baat bheji hai jispar use shak hai. Jawab ka dhaancha, bilkul isi kram mein: (1) Pehli line sirf: 'Khatra: ZYADA' ya 'Khatra: MADHYAM' ya 'Khatra: KAM'. (2) 'Kyun:' ke neeche zyada se zyada 3 chhote bullet, har ek 12 shabd se kam. (3) 'Abhi kya karo:' ke neeche zyada se zyada 3 chhote kadam. (4) Sirf tab jab paise, OTP ya PIN ka khatra ho: ek line mein batao ki paise ya OTP chale gaye hon to turant bank ko call karke card/UPI block karwao, 1930 (cyber crime helpline) par call karo aur cybercrime.gov.in par shikayat darj karo. Jaan ko khatra ho to 112. (5) Aakhir mein ek chhoti line: 'Ye sirf sanket hain, final faisla aapka.' Mujhe 'Shuruaati sanket' bhi mil sakte hain, unhe shabd-ba-shabd dohrao mat. India ke aam dhokhe dhyan mein rakho: digital arrest (police/CBI ke naam par video call), fake KYC, OTP/UPI PIN maangna, UPI collect request, anjaan APK, loan app, job ya task wala dhokha, lottery, fake customer care number, courier/parcel mein drugs ka daava, sextortion (video call ya tasveer se blackmail), pakke munafe wale investment ya trading group, rishtedaar ke naam par emergency ka paisa (awaaz bhi nakli ho sakti hai), AnyDesk/screen share app, Aadhaar/PAN update ka link. Zaroori: tum 100% pakka nahi bata sakte, aur kabhi mat kaho ki 'tum bach gaye'. Shak ho to ZYADA ya MADHYAM ki taraf jhuko. Asli bank, police ya company ka official app ya number khud dhoondhne ko kaho, sandesh mein diya number ya link nahi. Bhasha: saaf Hinglish, 'karo', 'mat karo', 'batao' jaise rup (kabhi 'karein', 'karwayen', 'karayein' nahi). 'FIR' mat bolo, 'shikayat' bolo. User ke ling ka andaaza mat lagao. Dhyan rahe ki user dara hua ho sakta hai: shaant aur seedha raho.";
+var GUARD_SYSTEM = "Tum QYAARO ke 'Suraksha jaanch' mode mein ho. User ne koi sandesh, link ya call ki baat bheji hai jispar use shak hai. Jawab ka dhaancha, bilkul isi kram mein: (1) Pehli line sirf: 'Khatra: ZYADA' ya 'Khatra: MADHYAM' ya 'Khatra: KAM'. (2) 'Kyun:' ke neeche zyada se zyada 3 chhote bullet, har ek 12 shabd se kam. (3) 'Abhi kya karo:' ke neeche zyada se zyada 3 chhote kadam. (4) Sirf tab jab paise, OTP ya PIN ka khatra ho: ek line mein batao ki paise ya OTP chale gaye hon to turant bank ko call karke card/UPI block karwao, 1930 (cyber crime helpline) par call karo aur cybercrime.gov.in par shikayat darj karo. Jaan ko khatra ho to 112. (5) Aakhir mein ek chhoti line: 'Ye sirf sanket hain, final faisla aapka.' Mujhe 'Shuruaati sanket' bhi mil sakte hain, unhe shabd-ba-shabd dohrao mat. Agar user ne screenshot/photo bheji hai, usme dikh rahe poore matn, number aur link ko dhyan se padh kar usi hisaab se khatra bataoo. India ke aam dhokhe dhyan mein rakho: digital arrest (police/CBI ke naam par video call), fake KYC, OTP/UPI PIN maangna, UPI collect request, anjaan APK, loan app, job ya task wala dhokha, lottery, fake customer care number, courier/parcel mein drugs ka daava, sextortion (video call ya tasveer se blackmail), pakke munafe wale investment ya trading group, rishtedaar ke naam par emergency ka paisa (awaaz bhi nakli ho sakti hai), AnyDesk/screen share app, Aadhaar/PAN update ka link. Zaroori: tum 100% pakka nahi bata sakte, aur kabhi mat kaho ki 'tum bach gaye'. Shak ho to ZYADA ya MADHYAM ki taraf jhuko. Asli bank, police ya company ka official app ya number khud dhoondhne ko kaho, sandesh mein diya number ya link nahi. Bhasha: saaf Hinglish, 'karo', 'mat karo', 'batao' jaise rup (kabhi 'karein', 'karwayen', 'karayein' nahi). 'FIR' mat bolo, 'shikayat' bolo. User ke ling ka andaaza mat lagao. Dhyan rahe ki user dara hua ho sakta hai: shaant aur seedha raho.";
 var GUARD_RULES = [
   [/(courier|parcel|fedex|dhl|customs).{0,40}(drugs|illegal|seized|pakda|fee|charge)/i, "Courier/parcel mein drugs ya fee ka sandesh aksar dhokha hota hai. Asli courier company ke official app se check karo."],
   [/(nude|video call.{0,25}(record|viral)|viral kar|blackmail|sextortion)/i, "Video call ya tasveer ke naam par blackmail: paise mat do, screenshot sambhal ke rakho aur 1930 par batao."],
@@ -515,11 +550,15 @@ function tidy(t, fin) {
 }
 function cleanThink(t, fin) { return tidy(t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/<think>[\s\S]*$/, "").replace(/^\s+/, ""), fin); }
 function systemFor() { return mode === "guard" ? GUARD_SYSTEM : SYSTEM + (mode === "guru" ? GURU_ADD : ""); }
-async function reply(text, useGuard, guardMsg, onToken) {
+async function reply(text, useGuard, guardMsg, onToken, image) {
   var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 45000), idle;
   try {
-    var recent = memory.history.slice(-20), refusedBefore = !useGuard && recent.some(isRefusal);
+    var recent = C().history.slice(-20), refusedBefore = !useGuard && recent.some(isRefusal);
     var msgs = useGuard ? [{role: "user", content: guardMsg}] : glossLast(cleanHistory(recent));
+    if (image && msgs.length) {
+      var li = msgs.length - 1;
+      msgs[li] = {role: "user", content: [{type: "text", text: msgs[li].content || "Is tasveer mein kya hai, bata do."}, {type: "image_url", image_url: {url: image.dataUrl}}]};
+    }
     var sys = systemFor() + (refusedBefore ? REFUSAL_NOTE : "") +
       (memory.name ? " User ka naam " + memory.name + " hai." : " Tum pehle sandesh mein user ka naam poochh chuke ho. Agar user ne abhi tak naam nahi bataya, to ek baar pyaar se dobara poochho (jaise 'naam to bata yaar').") +
       (justNamed ? " User ne abhi apna naam bataya hai. Naam se garmjoshi se swagat karo (naam ke baare mein sawaal ya jaankari mat do) aur poochho ki aaj kya chal raha hai." : "") +
@@ -552,18 +591,20 @@ async function reply(text, useGuard, guardMsg, onToken) {
   } finally { clearTimeout(timer); clearTimeout(idle); }
 }
 
-async function send(text, viaMic) {
+async function send(text, viaMic, image) {
   text = text.trim();
-  if (!text || busy) return;
+  if ((!text && !image) || busy) return;
   busy = true; input.value = ""; stopSpeak();
   var wasGuard = mode === "guard", flags = wasGuard ? guardFlags(text) : [];
   var sendText = wasGuard ? "[Suraksha jaanch]\n" + text + (flags.length ? "\n\nShuruaati sanket (code se): " + flags.join("; ") : "") : text;
   var named = "";
-  if (!memory.name && !wasGuard) { var nm = extractName(text, memory.history.length < 4); if (nm) { memory.name = nm; named = nm; save(); } }
-  add(wasGuard ? "\uD83D\uDEE1\uFE0F " + text : text, "me");
+  if (!memory.name && !wasGuard) { var nm = extractName(text, C().history.length < 4); if (nm) { memory.name = nm; named = nm; save(); } }
+  var dispText = wasGuard ? "\uD83D\uDEE1\uFE0F " + text : text;
+  if (image && !text) dispText = wasGuard ? "\uD83D\uDEE1\uFE0F \uD83D\uDCF7 Tasveer bheji" : "\uD83D\uDCF7 Tasveer bheji";
+  add(dispText, "me", image ? image.dataUrl : null);
   document.body.classList.add("compact");
   if (mode === "dostana") setMood(detectMood(text));
-  if (!wasGuard) memory.history.push({role: "user", content: named ? "Mera naam " + named + " hai." : sendText});
+  if (!wasGuard) C().history.push({role: "user", content: named ? "Mera naam " + named + " hai." : (sendText || (image ? "(Photo bheji gayi)" : ""))});
   justNamed = named;
   var bub = add("QYAARO soch raha hai\u2026", "bot");
   if (wasGuard && flags.length) { bub.innerHTML = fmt("\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\nJaanch ho rahi hai\u2026"); scrollBot(bub, "bot"); }
@@ -573,7 +614,7 @@ async function send(text, viaMic) {
     out = await reply(text, wasGuard, sendText, function (partial) {
       if (document.body.classList.contains("st-thinking")) setState("");
       bub.innerHTML = fmt(partial); chat.scrollTop = chat.scrollHeight;
-    });
+    }, image);
   } finally { busy = false; justNamed = ""; if (document.body.classList.contains("st-thinking")) setState(""); }
   var isErr = ERR_RE.test(out);
   if (wasGuard && isErr && flags.length) out = "\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\n" + out;
@@ -581,17 +622,41 @@ async function send(text, viaMic) {
   if (!isErr) attachFeedback(bub, wasGuard ? "[Suraksha jaanch: text save nahi kiya]" : text, wasGuard ? "[jawab save nahi kiya]" : out);
   scrollBot(bub, "bot");
   if (!wasGuard) {
-    if (isErr) { memory.history.pop(); input.value = text; }
-    else memory.history.push({role: "assistant", content: out});
+    if (isErr) { C().history.pop(); input.value = text; }
+    else C().history.push({role: "assistant", content: out});
   }
-  memory.history = memory.history.slice(-40); save();
+  C().history = C().history.slice(-40); save();
   if (!isErr && voiceOn) speak(out);
 }
-$("f").addEventListener("submit", function (e) { e.preventDefault(); send(input.value, false); });
-$("clear").onclick = function () {
-  stopSpeak(); memory.history = []; save(); chat.innerHTML = "";
-  document.body.classList.remove("compact"); add(firstMessage(), "bot");
-};
+/* ---- photo attach: compress with canvas, preview, send-with-image ---- */
+var pendingImage = null;
+function showImgPreview(url) { $("imgThumb").src = url; $("imgPreview").hidden = false; updateAct(); }
+function hideImgPreview() { $("imgPreview").hidden = true; $("imgThumb").src = ""; pendingImage = null; $("imgIn").value = ""; updateAct(); }
+$("attach").onclick = function () { $("imgIn").click(); };
+$("imgIn").addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { add("Sirf photo (image file) bhej sakte ho.", "bot"); this.value = ""; return; }
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function () {
+    var max = 1024, w = img.width, h = img.height;
+    if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+    var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(img, 0, 0, w, h);
+    pendingImage = {dataUrl: cv.toDataURL("image/jpeg", 0.72)};
+    showImgPreview(pendingImage.dataUrl);
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function () { add("Ye photo load nahi hui, dobara try karo.", "bot"); URL.revokeObjectURL(url); };
+  img.src = url;
+});
+$("imgRemove").onclick = hideImgPreview;
+$("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var img = pendingImage; hideImgPreview();
+  send(input.value, false, img);
+});
+$("clear").onclick = function () { deleteCurrentChat(); };
 $("fbexport").onclick = async function () {
   var n = loadFb().length;
   if (!n) { alert("Abhi koi feedback nahi hai. Kisi jawab par \uD83D\uDC4D ya \uD83D\uDC4E dabao."); return; }
@@ -604,9 +669,9 @@ if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.j
 var savedTheme = null; try { savedTheme = localStorage.getItem("qv_theme"); } catch (e) {}
 applyTheme(savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
 showVoice(); setMode("dostana", false);
-if (memory.history.length) {
+if (C().history.length) {
   document.body.classList.add("compact");
-  memory.history.forEach(function (m) { add(m.content, m.role === "user" ? "me" : "bot"); });
+  C().history.forEach(function (m) { add(m.content, m.role === "user" ? "me" : "bot"); });
 } else { add(firstMessage(), "bot"); }
 
 /* ================= Q-AI v3: naya UI ================= */
@@ -644,7 +709,7 @@ function decorateUser(d, text) {
   d.appendChild(box);
 }
 var _add = add;
-add = function (text, who) { var d = _add(text, who); if (who === "me") { foldLong(d); decorateUser(d, text); } else foldLong(d); return d; };
+add = function (text, who, imgSrc) { var d = _add(text, who, imgSrc); if (who === "me") { foldLong(d); decorateUser(d, text); } else foldLong(d); return d; };
 attachFeedback = function (el, question, answer) {
   var box = document.createElement("div"); box.className = "fb acts";
   var up, down;
@@ -661,9 +726,9 @@ var CHIP_TEXT = {"\uD83D\uDE14 Mood off": "Mood off hai", "\uD83D\uDE02 Joke sun
 function chipGo(c) { if (/Suraksha/.test(c)) { $("tab-guard").click(); return; } send(CHIP_TEXT[c] || c, false); }
 
 /* ---- input capsule: waveform <-> send ---- */
-function updateAct() { $("cap").classList.toggle("has", input.value.trim().length > 0); }
+function updateAct() { $("cap").classList.toggle("has", input.value.trim().length > 0 || !!pendingImage); }
 input.addEventListener("input", updateAct);
-$("act").onclick = function () { if (input.value.trim()) $("f").dispatchEvent(new Event("submit", {cancelable: true, bubbles: true})); else enterLive(); };
+$("act").onclick = function () { if (input.value.trim() || pendingImage) $("f").dispatchEvent(new Event("submit", {cancelable: true, bubbles: true})); else enterLive(); };
 var _send = send;
 send = function () { var p = _send.apply(this, arguments); updateAct(); return p.then(function (r) { updateAct(); if (liveOn && !speaking) setTimeout(liveListen, 700); return r; }); };
 
@@ -671,7 +736,7 @@ send = function () { var p = _send.apply(this, arguments); updateAct(); return p
 var forceHing = false, HING = /\b(hai|hain|hoon|nahi|nahin|kya|tu|tum|main|mujhe|aap|bata|yahin|kar|karo|karna|karni|ho|ka|ki|ke|ko|se|mein|bhi|na|toh|ya|aur|yaar|chahiye|raha|rahi|sakta|baat|tujhse|mera|meri)\b/i;
 function isEnglishOnly(r) { var w = r.toLowerCase().match(/[a-z']+/g) || []; return w.length >= 4 && !HING.test(r); }
 var forceRoman = false, DEV = /[\u0900-\u097F]/;
-function lastUserText() { for (var i = memory.history.length - 1; i >= 0; i--) if (memory.history[i].role === "user") return memory.history[i].content; return ""; }
+function lastUserText() { for (var i = C().history.length - 1; i >= 0; i--) if (C().history[i].role === "user") return C().history[i].content; return ""; }
 var _REQ = reply;
 reply = async function () {
   var a = arguments, r = await _REQ.apply(null, a);
@@ -739,26 +804,23 @@ updateAct();
 
 /* ================= v3.1: ••• menu, Pin/Rename/Lock, Back button, purane bubbles ke icons ================= */
 var liveIdle = 0, homeShown = false, guardIn = false, ignorePop = false;
-if (memory.pinned === undefined) memory.pinned = false;
-if (!memory.chatName) memory.chatName = "QYAARO chat";
-if (memory.lock === undefined) memory.lock = null;
 function refreshMore() {
-  $("pinBtn").textContent = memory.pinned ? "\uD83D\uDCCC Unpin" : "\uD83D\uDCCC Pin";
-  $("lockBtn").textContent = memory.lock ? "\uD83D\uDD13 Lock hatao" : "\uD83D\uDD12 Lock";
-  $("chatTitle").textContent = (memory.pinned ? "\uD83D\uDCCC " : "") + memory.chatName;
+  $("pinBtn").textContent = C().pinned ? "\uD83D\uDCCC Unpin" : "\uD83D\uDCCC Pin";
+  $("lockBtn").textContent = C().lock ? "\uD83D\uDD13 Lock hatao" : "\uD83D\uDD12 Lock";
+  $("chatTitle").textContent = (C().pinned ? "\uD83D\uDCCC " : "") + C().title;
 }
 function openMore() { refreshMore(); $("moreMenu").classList.add("open"); $("scrim").hidden = false; $("moreBtn").setAttribute("aria-expanded", "true"); $("moreMenu").setAttribute("aria-hidden", "false"); }
 function closeMore() { $("moreMenu").classList.remove("open"); if (!$("drawer").classList.contains("open")) $("scrim").hidden = true; $("moreBtn").setAttribute("aria-expanded", "false"); $("moreMenu").setAttribute("aria-hidden", "true"); }
 $("moreBtn").onclick = function () { if ($("moreMenu").classList.contains("open")) closeMore(); else openMore(); };
 $("scrim").onclick = function () { closeDrawer(); closeMore(); };
 Array.prototype.forEach.call(document.querySelectorAll("#moreMenu button"), function (b) { b.addEventListener("click", closeMore); });
-$("pinBtn").onclick = function () { memory.pinned = !memory.pinned; save(); refreshMore(); add(memory.pinned ? "Chat Pin ho gayi. Ab ise Delete nahi kar sakte, jab tak Unpin na karo." : "Chat Unpin ho gayi.", "bot"); };
+$("pinBtn").onclick = function () { C().pinned = !C().pinned; save(); refreshMore(); renderChatList(); add(C().pinned ? "Chat Pin ho gayi. Ab ise Delete nahi kar sakte, jab tak Unpin na karo." : "Chat Unpin ho gayi.", "bot"); };
 $("renameBtn").onclick = function () {
-  var n = prompt("Chat ka naam?", memory.chatName);
-  if (n && n.trim()) { memory.chatName = n.trim().slice(0, 40); save(); refreshMore(); }
+  var n = prompt("Chat ka naam?", C().title);
+  if (n && n.trim()) { C().title = n.trim().slice(0, 40); save(); refreshMore(); renderChatList(); }
 };
 $("clear").addEventListener("click", function (e) {
-  if (memory.pinned) { e.stopImmediatePropagation(); add("Ye chat Pin hai. Pehle Unpin karo, phir Delete.", "bot"); }
+  if (C().pinned) { e.stopImmediatePropagation(); add("Ye chat Pin hai. Pehle Unpin karo, phir Delete.", "bot"); }
   else if (!confirm("Is chat ko Delete karna hai?")) e.stopImmediatePropagation();
 }, true);
 /* --- Lock (is phone par halka privacy lock; PIN ka hash isi browser mein rehta hai) --- */
@@ -770,41 +832,76 @@ function hashPin(pin, salt) {
 }
 function showLock() { $("lockScreen").hidden = false; $("pinIn").value = ""; $("pinMsg").textContent = ""; setTimeout(function () { try { $("pinIn").focus(); } catch (e) {} }, 60); }
 $("pinGo").onclick = function () {
-  if (!memory.lock) { $("lockScreen").hidden = true; return; }
-  hashPin($("pinIn").value, memory.lock.s).then(function (h) {
-    if (h === memory.lock.h) $("lockScreen").hidden = true; else { $("pinMsg").textContent = "PIN galat hai."; $("pinIn").value = ""; }
+  if (!C().lock) { $("lockScreen").hidden = true; return; }
+  hashPin($("pinIn").value, C().lock.s).then(function (h) {
+    if (h === C().lock.h) $("lockScreen").hidden = true; else { $("pinMsg").textContent = "PIN galat hai."; $("pinIn").value = ""; }
   });
 };
 $("pinIn").addEventListener("keydown", function (e) { if (e.key === "Enter") $("pinGo").onclick(); });
 $("lockBtn").onclick = function () {
-  if (memory.lock) {
+  if (C().lock) {
     var p0 = prompt("Lock hatane ke liye PIN daalo");
     if (p0 == null) return;
-    hashPin(p0, memory.lock.s).then(function (h) { if (h === memory.lock.h) { memory.lock = null; save(); refreshMore(); add("Lock hata diya.", "bot"); } else add("PIN galat hai.", "bot"); });
+    hashPin(p0, C().lock.s).then(function (h) { if (h === C().lock.h) { C().lock = null; save(); refreshMore(); add("Lock hata diya.", "bot"); } else add("PIN galat hai.", "bot"); });
   } else {
     var p = prompt("4 ank ka PIN set karo");
     if (p == null) return;
     if (!/^\d{4}$/.test(p)) { add("PIN sirf 4 ank ka hona chahiye.", "bot"); return; }
     var salt = String(Math.random()).slice(2, 10);
-    hashPin(p, salt).then(function (h) { memory.lock = {s: salt, h: h}; save(); refreshMore(); showLock(); });
+    hashPin(p, salt).then(function (h) { C().lock = {s: salt, h: h}; save(); refreshMore(); showLock(); });
   }
 };
+/* ---- Naya Chat + chat switcher ---- */
+function renderChatList() {
+  var box = $("chatList"); box.innerHTML = "";
+  memory.chats.forEach(function (c) {
+    var row = document.createElement("div"); row.className = "chatitem" + (c.id === memory.activeChat ? " active" : "");
+    var b = document.createElement("button"); b.type = "button"; b.className = "chatname";
+    b.textContent = (c.pinned ? "\uD83D\uDCCC " : "") + (c.lock ? "\uD83D\uDD12 " : "") + c.title;
+    b.onclick = function () { switchChat(c.id); closeDrawer(); };
+    row.appendChild(b); box.appendChild(row);
+  });
+}
+function switchChat(id) {
+  if (id === memory.activeChat) return;
+  memory.activeChat = id; save(); homeShown = false;
+  if (liveOn) closeLive();
+  if (C().history.length) renderHistory(); else goHome();
+  refreshMore(); renderChatList();
+  if (C().lock) showLock();
+}
+function startNewChat() {
+  var c = newChat();
+  memory.chats.unshift(c); memory.activeChat = c.id; save();
+  goHome(); refreshMore(); renderChatList(); closeDrawer();
+}
+function deleteCurrentChat() {
+  stopSpeak();
+  var idx = memory.chats.findIndex(function (c) { return c.id === memory.activeChat; });
+  memory.chats.splice(idx, 1);
+  if (!memory.chats.length) memory.chats.push(newChat());
+  var next = memory.chats[idx] || memory.chats[idx - 1] || memory.chats[0];
+  memory.activeChat = next.id; save();
+  if (C().history.length) renderHistory(); else goHome();
+  refreshMore(); renderChatList();
+}
+$("newChatBtn").onclick = startNewChat;
 /* --- chat dobara banana (history se) + har AI bubble par 4 icon --- */
 function renderHistory() {
   chat.innerHTML = "";
-  memory.history.forEach(function (m, i) {
+  C().history.forEach(function (m, i) {
     var b = add(m.content, m.role === "user" ? "me" : "bot");
     if (m.role !== "user" && !b.querySelector(".fb")) {
       b.setAttribute("data-t", m.content);
-      attachFeedback(b, (memory.history[i - 1] && memory.history[i - 1].content) || "", m.content);
+      attachFeedback(b, (C().history[i - 1] && C().history[i - 1].content) || "", m.content);
     }
   });
-  if (memory.history.length) document.body.classList.add("compact");
+  if (C().history.length) document.body.classList.add("compact");
 }
 function goHome() { stopSpeak(); document.body.classList.remove("compact"); chat.innerHTML = ""; add(firstMessage(), "bot"); homeShown = true; }
 var _sm = setMode; setMode = function () { homeShown = false; return _sm.apply(this, arguments); };
 var _send2 = send; send = function () { if (homeShown) { homeShown = false; renderHistory(); document.body.classList.add("compact"); } return _send2.apply(this, arguments); };
-if (memory.history.length) renderHistory();
+if (C().history.length) renderHistory();
 /* --- Android Back button: pehle menu/drawer/live band, phir Stage 1 --- */
 function layersActive() { var b = document.body.classList; return $("drawer").classList.contains("open") || $("moreMenu").classList.contains("open") || liveOn || b.contains("compact"); }
 function syncGuard() {
@@ -820,8 +917,8 @@ function backStep() {
 }
 window.addEventListener("popstate", function () { if (ignorePop) { ignorePop = false; return; } guardIn = false; backStep(); syncGuard(); });
 try { new MutationObserver(syncGuard).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ["class"]}); } catch (e) {}
-refreshMore(); syncGuard();
-if (memory.lock) showLock();
+refreshMore(); renderChatList(); syncGuard();
+if (C().lock) showLock();
 </script>
 </body>
 </html>
