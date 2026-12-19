@@ -229,7 +229,8 @@ function save() { try { localStorage.setItem("qyaaro", JSON.stringify(memory)); 
 
 /* ---- Multiple chats: har chat ka apna history/pin/lock/naam ---- */
 function newChat(title) {
-  return {id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title || "Naya Chat", pinned: false, lock: null, history: []};
+  if (!title) { memory.chatSeq = (memory.chatSeq || 1) + 1; title = "Chat " + memory.chatSeq; }
+  return {id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title, pinned: false, lock: null, history: []};
 }
 if (!memory.chats || !memory.chats.length) {
   var _mig = newChat(memory["chatName"] || "QYAARO chat");
@@ -593,6 +594,8 @@ async function reply(text, useGuard, guardMsg, onToken, image) {
 
 async function send(text, viaMic, image) {
   text = text.trim();
+  var explicitImage = !!image;
+  if (!image && IMAGE_FOLLOWUP.test(text) && lastImageByChat[C().id]) image = lastImageByChat[C().id];
   if ((!text && !image) || busy) return;
   busy = true; input.value = ""; stopSpeak();
   var wasGuard = mode === "guard", flags = wasGuard ? guardFlags(text) : [];
@@ -601,7 +604,8 @@ async function send(text, viaMic, image) {
   if (!memory.name && !wasGuard) { var nm = extractName(text, C().history.length < 4); if (nm) { memory.name = nm; named = nm; save(); } }
   var dispText = wasGuard ? "\uD83D\uDEE1\uFE0F " + text : text;
   if (image && !text) dispText = wasGuard ? "\uD83D\uDEE1\uFE0F \uD83D\uDCF7 Tasveer bheji" : "\uD83D\uDCF7 Tasveer bheji";
-  add(dispText, "me", image ? image.dataUrl : null);
+  add(dispText, "me", explicitImage ? image.dataUrl : null);
+  if (explicitImage) lastImageByChat[C().id] = image;
   document.body.classList.add("compact");
   if (mode === "dostana") setMood(detectMood(text));
   if (!wasGuard) C().history.push({role: "user", content: named ? "Mera naam " + named + " hai." : (sendText || (image ? "(Photo bheji gayi)" : ""))});
@@ -630,6 +634,8 @@ async function send(text, viaMic, image) {
 }
 /* ---- photo attach: compress with canvas, preview, send-with-image ---- */
 var pendingImage = null;
+var lastImageByChat = {};   // isi baar ke session mein (reload hone par yaad nahi rehta), photo ke baare mein text se poochhne ke liye
+var IMAGE_FOLLOWUP = /\b(tasveer|photo|screenshot|scrnshot)\b/i;
 function showImgPreview(url) { $("imgThumb").src = url; $("imgPreview").hidden = false; updateAct(); }
 function hideImgPreview() { $("imgPreview").hidden = true; $("imgThumb").src = ""; pendingImage = null; $("imgIn").value = ""; updateAct(); }
 $("attach").onclick = function () { $("imgIn").click(); };
