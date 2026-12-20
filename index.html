@@ -132,9 +132,13 @@ body.compact .ctitle{display:block}
 .bimg{display:block;max-width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:6px}
 .newchat{width:100%;text-align:left;background:var(--o2);color:var(--meink);border:0;border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px}
 .chatlist{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;margin-bottom:10px}
-.chatitem{display:flex}
+.chatitem{display:flex;align-items:center}
 .chatitem .chatname{flex:1;text-align:left;background:none;border:0;color:var(--ink);padding:8px 6px;border-radius:10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chatitem.active .chatname{background:var(--panel);font-weight:700}
+.chatitem .chatmore{flex:none;width:32px;height:32px;border:0;background:none;color:var(--mute);border-radius:8px;font-size:20px;line-height:1}
+.chatacts{display:flex;gap:6px;padding:2px 2px 10px}
+.chatacts button{flex:1;background:var(--panel);border:0;border-radius:10px;color:var(--ink);padding:7px 2px;font-size:11px}
+.chatacts button.danger{color:#ff5c6c}
 </style>
 </head>
 <body>
@@ -230,17 +234,24 @@ function save() { try { localStorage.setItem("qyaaro", JSON.stringify(memory)); 
 /* ---- Multiple chats: har chat ka apna history/pin/lock/naam ---- */
 function newChat(title) {
   if (!title) { memory.chatSeq = (memory.chatSeq || 1) + 1; title = "Chat " + memory.chatSeq; }
-  return {id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title, pinned: false, lock: null, history: []};
+  return {id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title, pinned: false, lock: null, mode: "dostana", h: {dostana: [], guru: [], guard: []}};
 }
 if (!memory.chats || !memory.chats.length) {
   var _mig = newChat(memory["chatName"] || "QYAARO chat");
-  _mig.pinned = !!memory["pinned"]; _mig.lock = memory["lock"] || null; _mig.history = memory["history"] || [];
+  _mig.pinned = !!memory["pinned"]; _mig.lock = memory["lock"] || null; _mig.h.dostana = memory["history"] || [];
   memory.chats = [_mig]; memory.activeChat = _mig.id;
   delete memory["history"]; delete memory["pinned"]; delete memory["chatName"]; delete memory["lock"];
   save();
 }
 if (!memory.activeChat || !memory.chats.some(function (c) { return c.id === memory.activeChat; })) memory.activeChat = memory.chats[0].id;
 function C() { for (var i = 0; i < memory.chats.length; i++) if (memory.chats[i].id === memory.activeChat) return memory.chats[i]; return memory.chats[0]; }
+function H() {
+  var c = C();
+  if (!c.h) { c.h = {dostana: c.history || [], guru: [], guard: []}; delete c.history; save(); }
+  if (!c.mode) c.mode = "dostana";
+  if (!c.h[c.mode]) c.h[c.mode] = [];
+  return c.h[c.mode];
+}
 
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function fmt(t) {
@@ -428,17 +439,22 @@ var CHIPS = {
   guru: ["Photosynthesis samjhao", "Percentage kaise nikalte hain?", "Mujhe quiz do"],
   guard: ["KYC expire ho gaya, bit.ly/abc par OTP daalo", "Papa ka accident, turant paise bhejo", "Unknown number se video call aayi"]
 };
-function setMode(m, intro) {
-  mode = m; currentMood = "neutral"; paint(MODES[m]);
+function modeGreeting(m) {
+  if (m === "guard") return "\uD83D\uDEE1\uFE0F Scam Guard chalu. Jis sandesh, link ya call par shak hai, wo yahan paste karo. Main sanket dunga, par final faisla aapka hai. Paisa ya OTP dene se pehle ruko.";
+  if (m === "guru") return "\uD83D\uDCDA Guru mode chalu. Padhai ka koi bhi sawaal poochho, main step by step samjhaunga.";
+  return firstMessage();
+}
+function setMode(m) {
+  mode = m; C().mode = m; save(); currentMood = "neutral"; paint(MODES[m]);
   ["dostana", "guru", "guard"].forEach(function (x) { $("tab-" + x).setAttribute("aria-selected", x === m ? "true" : "false"); });
   document.body.classList.toggle("guard", m === "guard");
   input.placeholder = m === "guard" ? "Shak wala message / link / call ki baat paste karo\u2026" : m === "guru" ? "Padhai ka sawaal poochho\u2026" : "Kuch bhi bol yaar\u2026";
   var box = $("chips"); box.textContent = "";
   CHIPS[m].forEach(function (c) { var b = document.createElement("button"); b.type = "button"; b.className = /Suraksha/.test(c) ? "chip chip-guard" : "chip"; b.textContent = c; b.onclick = function () { chipGo(c); }; box.appendChild(b); });
-  if (intro && m === "guard") add("\uD83D\uDEE1\uFE0F Scam Guard chalu. Jis sandesh, link ya call par shak hai, wo yahan paste karo. Main sanket dunga, par final faisla aapka hai. Paisa ya OTP dene se pehle ruko.", "bot");
-  if (intro && m === "guru") add("\uD83D\uDCDA Guru mode chalu. Padhai ka koi bhi sawaal poochho, main step by step samjhaunga.", "bot");
+  stopSpeak();
+  if (H().length) renderHistory(); else goHome();
 }
-["dostana", "guru", "guard"].forEach(function (m) { $("tab-" + m).onclick = function () { if (mode !== m) setMode(m, true); }; });
+["dostana", "guru", "guard"].forEach(function (m) { $("tab-" + m).onclick = function () { if (mode !== m) setMode(m); }; });
 
 /* ---- awaaz: bolna (mic) aur sunna ---- */
 var voiceOn = true, voiceLang = "en-IN", speakQ = [], speaking = false;
@@ -554,7 +570,7 @@ function systemFor() { return mode === "guard" ? GUARD_SYSTEM : SYSTEM + (mode =
 async function reply(text, useGuard, guardMsg, onToken, image) {
   var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 45000), idle;
   try {
-    var recent = C().history.slice(-20), refusedBefore = !useGuard && recent.some(isRefusal);
+    var recent = H().slice(-20), refusedBefore = !useGuard && recent.some(isRefusal);
     var msgs = useGuard ? [{role: "user", content: guardMsg}] : glossLast(cleanHistory(recent));
     if (image && msgs.length) {
       var li = msgs.length - 1;
@@ -601,14 +617,14 @@ async function send(text, viaMic, image) {
   var wasGuard = mode === "guard", flags = wasGuard ? guardFlags(text) : [];
   var sendText = wasGuard ? "[Suraksha jaanch]\n" + text + (flags.length ? "\n\nShuruaati sanket (code se): " + flags.join("; ") : "") : text;
   var named = "";
-  if (!memory.name && !wasGuard) { var nm = extractName(text, C().history.length < 4); if (nm) { memory.name = nm; named = nm; save(); } }
+  if (!memory.name && !wasGuard) { var nm = extractName(text, H().length < 4); if (nm) { memory.name = nm; named = nm; save(); } }
   var dispText = wasGuard ? "\uD83D\uDEE1\uFE0F " + text : text;
   if (image && !text) dispText = wasGuard ? "\uD83D\uDEE1\uFE0F \uD83D\uDCF7 Tasveer bheji" : "\uD83D\uDCF7 Tasveer bheji";
   add(dispText, "me", explicitImage ? image.dataUrl : null);
   if (explicitImage) lastImageByChat[C().id] = image;
   document.body.classList.add("compact");
   if (mode === "dostana") setMood(detectMood(text));
-  if (!wasGuard) C().history.push({role: "user", content: named ? "Mera naam " + named + " hai." : (sendText || (image ? "(Photo bheji gayi)" : ""))});
+  if (!wasGuard) H().push({role: "user", content: named ? "Mera naam " + named + " hai." : (sendText || (image ? "(Photo bheji gayi)" : ""))});
   justNamed = named;
   var bub = add("QYAARO soch raha hai\u2026", "bot");
   if (wasGuard && flags.length) { bub.innerHTML = fmt("\u26A0\uFE0F Turant sanket:\n- " + flags.join("\n- ") + "\n\nJaanch ho rahi hai\u2026"); scrollBot(bub, "bot"); }
@@ -626,10 +642,10 @@ async function send(text, viaMic, image) {
   if (!isErr) attachFeedback(bub, wasGuard ? "[Suraksha jaanch: text save nahi kiya]" : text, wasGuard ? "[jawab save nahi kiya]" : out);
   scrollBot(bub, "bot");
   if (!wasGuard) {
-    if (isErr) { C().history.pop(); input.value = text; }
-    else C().history.push({role: "assistant", content: out});
+    if (isErr) { H().pop(); input.value = text; }
+    else H().push({role: "assistant", content: out});
   }
-  C().history = C().history.slice(-40); save();
+  C().h[mode] = H().slice(-40); save();
   if (!isErr && voiceOn) speak(out);
 }
 /* ---- photo attach: compress with canvas, preview, send-with-image ---- */
@@ -674,11 +690,7 @@ if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.j
 /* ---- START ---- */
 var savedTheme = null; try { savedTheme = localStorage.getItem("qv_theme"); } catch (e) {}
 applyTheme(savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
-showVoice(); setMode("dostana", false);
-if (C().history.length) {
-  document.body.classList.add("compact");
-  C().history.forEach(function (m) { add(m.content, m.role === "user" ? "me" : "bot"); });
-} else { add(firstMessage(), "bot"); }
+showVoice();
 
 /* ================= Q-AI v3: naya UI ================= */
 var ICON = {
@@ -742,7 +754,7 @@ send = function () { var p = _send.apply(this, arguments); updateAct(); return p
 var forceHing = false, HING = /\b(hai|hain|hoon|nahi|nahin|kya|tu|tum|main|mujhe|aap|bata|yahin|kar|karo|karna|karni|ho|ka|ki|ke|ko|se|mein|bhi|na|toh|ya|aur|yaar|chahiye|raha|rahi|sakta|baat|tujhse|mera|meri)\b/i;
 function isEnglishOnly(r) { var w = r.toLowerCase().match(/[a-z']+/g) || []; return w.length >= 4 && !HING.test(r); }
 var forceRoman = false, DEV = /[\u0900-\u097F]/;
-function lastUserText() { for (var i = C().history.length - 1; i >= 0; i--) if (C().history[i].role === "user") return C().history[i].content; return ""; }
+function lastUserText() { var h = H(); for (var i = h.length - 1; i >= 0; i--) if (h[i].role === "user") return h[i].content; return ""; }
 var _REQ = reply;
 reply = async function () {
   var a = arguments, r = await _REQ.apply(null, a);
@@ -858,6 +870,33 @@ $("lockBtn").onclick = function () {
   }
 };
 /* ---- Naya Chat + chat switcher ---- */
+var openActionsFor = null;
+function chatById(id) { return memory.chats.find(function (c) { return c.id === id; }); }
+function togglePinChat(id) {
+  var c = chatById(id); if (!c) return;
+  c.pinned = !c.pinned; save(); renderChatList(); if (id === memory.activeChat) refreshMore();
+}
+function renameChat(id) {
+  var c = chatById(id); if (!c) return;
+  var n = prompt("Chat ka naam?", c.title);
+  if (n && n.trim()) { c.title = n.trim().slice(0, 40); save(); renderChatList(); if (id === memory.activeChat) refreshMore(); }
+}
+function removeChatById(id) {
+  var c = chatById(id); if (!c) return;
+  if (c.pinned) { alert("Ye chat Pin hai. Pehle Unpin karo, phir Delete."); return; }
+  if (!confirm("\"" + c.title + "\" ko Delete karna hai? Ye wapas nahi hoga.")) return;
+  var idx = memory.chats.findIndex(function (x) { return x.id === id; });
+  memory.chats.splice(idx, 1);
+  if (!memory.chats.length) memory.chats.push(newChat());
+  if (openActionsFor === id) openActionsFor = null;
+  if (id === memory.activeChat) {
+    var next = memory.chats[idx] || memory.chats[idx - 1] || memory.chats[0];
+    memory.activeChat = next.id; save();
+    setMode(C().mode || "dostana");
+    refreshMore();
+  } else { save(); }
+  renderChatList();
+}
 function renderChatList() {
   var box = $("chatList"); box.innerHTML = "";
   memory.chats.forEach(function (c) {
@@ -865,21 +904,35 @@ function renderChatList() {
     var b = document.createElement("button"); b.type = "button"; b.className = "chatname";
     b.textContent = (c.pinned ? "\uD83D\uDCCC " : "") + (c.lock ? "\uD83D\uDD12 " : "") + c.title;
     b.onclick = function () { switchChat(c.id); closeDrawer(); };
-    row.appendChild(b); box.appendChild(row);
+    var more = document.createElement("button"); more.type = "button"; more.className = "chatmore"; more.setAttribute("aria-label", "Chat options");
+    more.innerHTML = "&#8942;";
+    more.onclick = function (e) { e.stopPropagation(); openActionsFor = (openActionsFor === c.id ? null : c.id); renderChatList(); };
+    row.appendChild(b); row.appendChild(more); box.appendChild(row);
+    if (openActionsFor === c.id) {
+      var act = document.createElement("div"); act.className = "chatacts";
+      var pinB = document.createElement("button"); pinB.type = "button"; pinB.textContent = c.pinned ? "\uD83D\uDCCC Unpin" : "\uD83D\uDCCC Pin";
+      pinB.onclick = function () { togglePinChat(c.id); };
+      var renB = document.createElement("button"); renB.type = "button"; renB.textContent = "\u270F\uFE0F Rename";
+      renB.onclick = function () { renameChat(c.id); };
+      var delB = document.createElement("button"); delB.type = "button"; delB.className = "danger"; delB.textContent = "\uD83D\uDDD1\uFE0F Delete";
+      delB.onclick = function () { removeChatById(c.id); };
+      act.appendChild(pinB); act.appendChild(renB); act.appendChild(delB);
+      box.appendChild(act);
+    }
   });
 }
 function switchChat(id) {
   if (id === memory.activeChat) return;
   memory.activeChat = id; save(); homeShown = false;
   if (liveOn) closeLive();
-  if (C().history.length) renderHistory(); else goHome();
+  setMode(C().mode || "dostana");
   refreshMore(); renderChatList();
   if (C().lock) showLock();
 }
 function startNewChat() {
   var c = newChat();
   memory.chats.unshift(c); memory.activeChat = c.id; save();
-  goHome(); refreshMore(); renderChatList(); closeDrawer();
+  setMode(c.mode || "dostana"); refreshMore(); renderChatList(); closeDrawer();
 }
 function deleteCurrentChat() {
   stopSpeak();
@@ -888,26 +941,27 @@ function deleteCurrentChat() {
   if (!memory.chats.length) memory.chats.push(newChat());
   var next = memory.chats[idx] || memory.chats[idx - 1] || memory.chats[0];
   memory.activeChat = next.id; save();
-  if (C().history.length) renderHistory(); else goHome();
+  setMode(C().mode || "dostana");
   refreshMore(); renderChatList();
 }
 $("newChatBtn").onclick = startNewChat;
 /* --- chat dobara banana (history se) + har AI bubble par 4 icon --- */
 function renderHistory() {
   chat.innerHTML = "";
-  C().history.forEach(function (m, i) {
+  var h = H();
+  h.forEach(function (m, i) {
     var b = add(m.content, m.role === "user" ? "me" : "bot");
     if (m.role !== "user" && !b.querySelector(".fb")) {
       b.setAttribute("data-t", m.content);
-      attachFeedback(b, (C().history[i - 1] && C().history[i - 1].content) || "", m.content);
+      attachFeedback(b, (h[i - 1] && h[i - 1].content) || "", m.content);
     }
   });
-  if (C().history.length) document.body.classList.add("compact");
+  if (h.length) document.body.classList.add("compact");
 }
-function goHome() { stopSpeak(); document.body.classList.remove("compact"); chat.innerHTML = ""; add(firstMessage(), "bot"); homeShown = true; }
+function goHome() { stopSpeak(); document.body.classList.remove("compact"); chat.innerHTML = ""; add(modeGreeting(mode), "bot"); homeShown = true; }
 var _sm = setMode; setMode = function () { homeShown = false; return _sm.apply(this, arguments); };
 var _send2 = send; send = function () { if (homeShown) { homeShown = false; renderHistory(); document.body.classList.add("compact"); } return _send2.apply(this, arguments); };
-if (C().history.length) renderHistory();
+setMode(C().mode || "dostana");
 /* --- Android Back button: pehle menu/drawer/live band, phir Stage 1 --- */
 function layersActive() { var b = document.body.classList; return $("drawer").classList.contains("open") || $("moreMenu").classList.contains("open") || liveOn || b.contains("compact"); }
 function syncGuard() {
